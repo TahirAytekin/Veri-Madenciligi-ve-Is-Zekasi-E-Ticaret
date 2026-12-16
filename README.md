@@ -10,6 +10,7 @@ Bir Trendyol satıcısının sipariş, ürün, iade, finans, soru ve yorum veril
 
 | soru | doküman |
 |---|---|
+| **Paneli nasıl kullanırım?** | [docs/KULLANIM.md](docs/KULLANIM.md) |
 | **Şu an neredeyiz?** | [docs/DURUM.md](docs/DURUM.md) |
 | **Yol haritası ve görevler** | [docs/PROJE_PLANI.md](docs/PROJE_PLANI.md) |
 | **Nasıl çalışıyoruz?** | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -18,7 +19,8 @@ Bir Trendyol satıcısının sipariş, ürün, iade, finans, soru ve yorum veril
 ## Hızlı başlangıç (ekip üyeleri)
 
 ```bash
-git clone <depo-adresi> && cd trendyoll
+git clone https://github.com/TahirAytekin/Veri-Madenciligi-ve-Is-Zekasi-E-Ticaret.git
+cd Veri-Madenciligi-ve-Is-Zekasi-E-Ticaret
 python -m venv .venv && .venv\Scripts\activate     # Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 python guncelle.py --sahte                           # sahte veri analiz tablolarını üretir
@@ -97,6 +99,7 @@ trendyoll/
 │   └── sahte/               sahte veri + analiz/ — paylaşılabilir, geliştirme için bunu kullanın
 │       └── dogru_cevaplar/  sahte veriyi üreten gizli parametreler (yalnızca model doğrulama için)
 ├── docs/
+│   ├── KULLANIM.md          kullanım kılavuzu: kurulum, panelin sayfaları, günlük akış, sorun giderme
 │   ├── DURUM.md             kaldığımız yer: aktif görevler, son devir notları
 │   ├── PROJE_PLANI.md       amaç, mimari, fazlar ve görevler, takvim, kararlar, riskler
 │   ├── devir/               devir notları (her devir ayrı dosya)
@@ -108,6 +111,8 @@ trendyoll/
 ```
 
 ## Kullanım
+
+Panelin sayfa sayfa anlatımı, günlük akış ve sorun giderme: [docs/KULLANIM.md](docs/KULLANIM.md).
 
 ```bash
 python guncelle.py                       # günlük güncelleme (pazartesileri yorumlar da çekilir)
