@@ -53,7 +53,7 @@ Görev üstlenen kişi bir satır ekler, bırakınca siler.
 
 | görev | kim | dal | başladı | son durum (tek cümle) |
 |---|---|---|---|---|
-| — | | | | |
+| F2-13 | Selim | `gorev/F2-13-urun-segmentasyonu` | 16.12.2026 | ABC hesabı ve birim testleri hazır. Sırada XYZ ve Ürünler ekranı var. |
 
 ## Gün 1–3 için sıradaki görevler
 1. ~~F0-01: GitHub'a push, collaborator'lar~~ ✅
@@ -90,7 +90,7 @@ Yarım bırakılıp devralınmayı bekleyen görevler (devir notu bağlantısıy
 | Tahir | [TahirAytekin](https://github.com/TahirAytekin) | proje sahibi, gerçek veri | ✅ |
 | — | [cgnarsln-arch](https://github.com/cgnarsln-arch) | — | ⬜ |
 | Deha Furkan Sarıer | [dehasarier2005](https://github.com/dehasarier2005) | — | ⬜ |
-| Selim | [selimmoroglu](https://github.com/selimmoroglu) | — | ⬜ |
+| Selim | [selimmoroglu](https://github.com/selimmoroglu) | F2-13 | ⬜ |
 | Yakup | [yakup-ayata](https://github.com/yakup-ayata) | — | ⬜ |
 
 ## Son devir notları
