@@ -325,14 +325,30 @@ def _kirilim_anahtari(d, tarih, kirilim):
             "saat": lambda: z.hour}.get(kirilim, lambda: d[kirilim])()
 
 
-def hesapla(ad, veri="sahte", baslangic=None, bitis=None, kirilim=None):
+def _alt_kume(ad, d, filtre, haric):
+    """filtre = {sütun: [değerler]}: yalnızca bu satırlar; haric=True ise bunların dışındaki satırlar."""
+    if not filtre:
+        return d
+    gecersiz = set(filtre) - set(KIRILIMLAR[_metrik(ad).cerceve])
+    if gecersiz:
+        raise ValueError(f"'{ad}' için geçersiz filtre: {', '.join(gecersiz)}. "
+                         f"Geçerli: {', '.join(KIRILIMLAR[_metrik(ad).cerceve])}")
+    secili = pd.Series(True, index=d.index)
+    for sutun, degerler in filtre.items():
+        secili &= d[sutun].isin(list(degerler))
+    return d[~secili] if haric else d[secili]
+
+
+def hesapla(ad, veri="sahte", baslangic=None, bitis=None, kirilim=None, filtre=None, haric=False):
     """Metriği hesaplar. kirilim verilirse kırılım değerine göre bir pandas Series döner.
 
     baslangic / bitis: 'YYYY-AA-GG' (bitis günü dahil). Verilmezse tüm veri kullanılır.
+    filtre: {sütun: [değerler]} ile alt küme (ör. {"model_kodu": ["set01"]}); sütun metriğin kırılımlarından olmalı.
+    haric=True: filtrenin dışında kalanlar (ör. bir ürün hariç mağazanın geri kalanı).
     """
     m = _metrik(ad)
     tarih = TARIH[m.cerceve]
-    d = _filtrele(cerceveler(veri)[m.cerceve], tarih, baslangic, bitis)
+    d = _alt_kume(ad, _filtrele(cerceveler(veri)[m.cerceve], tarih, baslangic, bitis), filtre, haric)
     if kirilim is None:
         return m.hesapla(d)
     if kirilim not in kirilimlar(ad):

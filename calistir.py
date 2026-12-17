@@ -4,7 +4,8 @@
     python calistir.py --veri sahte --sadece stok,tavsiye
 
 Sırayla: kalıp tablosu (F2-04) → stok tablosu (F2-05) → yorum analizi (F2-06) → durum raporu (F1-03) → tavsiyeler
-ve aksiyon planı (F3) → ürün kartları (F3-05) → asistan bilgi tabanı ve arama indeksi (F4) → haftalık PDF rapor.
+ve aksiyon planı (F3) → ürün kartları (F3-05) → uygulanan tavsiyelerin etkisi (F3-06) → asistan bilgi tabanı
+ve arama indeksi (F4) → haftalık PDF rapor.
 
 Modeller burada YENİDEN EĞİTİLMEZ ve doğrulama sonuçları YAZILMAZ: model doğrulaması (docs/rapor/02_dogrulama.md)
 önceden kayıtlı ve 25.10.2026 verisiyle dondurulmuş bir sonuçtur; yeni veriyle sessizce değişmemeli. Eğitilmiş model
@@ -80,6 +81,14 @@ def kart(veri):
     return f"{len(k)} ürün kartı"
 
 
+def etki(veri):
+    from tavsiye import etki_takibi
+    s = etki_takibi.kaydet_rapor(veri)
+    olculen = [x for x in s if x["durum"] not in ("bekliyor", "yetersiz_veri")]
+    olumlu = sum(x["durum"] == "olumlu" for x in olculen)
+    return f"{len(s)} uygulanan tavsiye, {len(olculen)} ölçüldü, {olumlu} olumlu"
+
+
 def bilgi(veri):
     from asistan import arama, bilgi_tabani
     p = bilgi_tabani.kaydet(veri)
@@ -94,7 +103,7 @@ def rapor(veri):
 
 
 ADIMLAR = {"kalip": kalip, "stok": stok, "yorum": yorum, "durum": durum, "tavsiye": tavsiye, "kart": kart,
-           "bilgi": bilgi, "rapor": rapor}
+           "etki": etki, "bilgi": bilgi, "rapor": rapor}
 
 
 # ====================================================

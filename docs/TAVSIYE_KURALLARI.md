@@ -101,8 +101,46 @@ Birim ekonomisi tavsiye motoruyla aynıdır.
 
 **Temsili stok:** Gerçek varyantların çoğunun stoğu sembolik (1000, 999 …). Varyant stoğu ≥ 900 olan bir üründe stok süresi hesaplanmaz; stok etiketi ve stok tavsiyesi üretilmez.
 
+## Etki takibi (F3-06)
+Bir tavsiye işe yaradı mı? Aksiyon Planı'nda **yapıldı** işaretlenen tavsiye, uygulama tarihiyle birlikte kaydedilir
+(`ciktilar/<veri>/etki_kayitlari.json`). Uygulama tarihi, işaret anında verinin son günüdür; gerçek veri her gün
+güncellendiği için bugüne denk gelir. Kod: `tavsiye/etki_takibi.py`, panel: Aksiyon Planı → "Uygulanan tavsiyelerin
+etkisi", üretim hattı adımı `etki` → `ciktilar/<veri>/etki_takibi.json`.
+
+**Ölçüm.** Her tavsiye türü, aksiyonun doğrudan değiştirmesi beklenen bir metriği izler (`IZLENEN`):
+
+| tür | izlenen metrik | | tür | izlenen metrik |
+|---|---|---|---|---|
+| `stok_tukenme`, `kampanya_firsati`, `sezon_hazirligi` | satılan adet | | `zarar_eden_urun`, `marji_yiyen_indirim`, `kargo_desisi` | katkı marjı |
+| `kalip_uyarisi`, `yuksek_iade_riski`, `iade_artisi` | iade oranı | | `sikayetli_urun` | ortalama puan |
+| `beden_onerici` | beden kaynaklı iade payı | | `geciken_cevap` | cevap süresi |
+| `capraz_satis` | net satış | | `kayip_musteri` | tekrar eden müşteri oranı |
+
+- **Pencere:** uygulamadan önceki ve sonraki 28 gün (iade oranında 42 gün: az örnekte oran hesaplanamaz). İade içeren
+  sayılar (iade oranı, katkı) ayrıca 21 gün olgunlaşma bekler; ölçüm o tarihe kadar "bekliyor" görünür.
+- **Ürün / kategori tavsiyesi: fark içinde fark.** fark = Δ ürün − Δ mağazanın geri kalanı. Mevsim, kampanya ve
+  genel talep değişimi böylece düşülür. Mağaza düzeyindeki tavsiyelerde (beden önerici, cevap süresi …) kontrol
+  grubu yoktur; fark = Δ mağaza ve mevsim etkisi içindedir.
+- **Δ:** oran, puan ve sürede sonra − önce; adet ve TL'de göreli değişim (sonra / önce − 1).
+- **Gürültü bandı (plasebo):** hiçbir şey yapılmamış rastgele tarih ve (ürün tavsiyesinde, satış hacmiyle ağırlıklı)
+  rastgele ürünlerde aynı fark 60 kez hesaplanır; farkların %90'ının düştüğü aralık bant olur. Sahte veride bütün
+  plasebo dağılımlarının medyanı ≈ 0 (yöntem hiçbir şey yapılmamışken etki uydurmuyor; `tests/test_etki_takibi.py`).
+- **Sonuç:** fark bandın dışında ve metriğin iyi yönündeyse **olumlu**, kötü yönündeyse **olumsuz**, bandın içindeyse
+  **gürültü içinde**; metrik hesaplanamıyorsa (az örnek) **yetersiz veri**.
+- **Gerçekleşen TL/ay:** katkı payının aylık değişimi; ürün tavsiyesinde mağazanın geri kalanındaki değişim ürünün
+  büyüklüğüyle orantılanıp düşülür. Tavsiyedeki beklenen etkinin (üst sınır) yanında gösterilir.
+
+**Sınırlar.** Bu bir deney değildir: satıcı aynı dönemde başka şeyler de değiştirmiş olabilir, aynı ürüne iki tavsiye
+uygulandıysa etkileri ayrılamaz. Gerçek veride ürün başına satış az olduğu için çoğu ürün tavsiyesi "gürültü içinde"
+çıkabilir; bu, etkinin olmadığını değil, bu veriyle ölçülemediğini gösterir. Kesin ölçüm için kontrollü deneme
+(ör. benzer iki üründen yalnızca birine kupon) gerekir.
+
+Geçmiş veride denemek: `python -m tavsiye.etki_takibi --veri sahte --deneme 2026-06-01` (bugünkü planı o tarihte
+uygulanmış sayar, kaydetmez).
+
 ## Yeni kural eklemek
 1. `tavsiye/kurallar.py` içine `def kural(b): -> list[Tavsiye]` yaz ve `KURALLAR` listesine ekle.
 2. Eşikleri `ESIK`'e, varsayımları `VARSAYIM`'a koy. Sayıyı koda gömme.
 3. `tests/test_tavsiye.py` sahte veride hatasız çalıştığını ve alanların dolu olduğunu kontrol eder.
-4. Bu tabloya bir satır ekle.
+4. Bu tabloya bir satır ekle; etki takibinde izlenecek metriği `tavsiye/etki_takibi.py` → `IZLENEN`'e yaz
+   (test, her kuralın bir metriği olduğunu kontrol eder).

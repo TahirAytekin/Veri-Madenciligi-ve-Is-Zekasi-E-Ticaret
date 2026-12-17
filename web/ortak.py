@@ -128,6 +128,21 @@ def kartlar(veri, surum=None):
     return k, bilgi
 
 
+@st.cache_data(show_spinner="Uygulanan tavsiyelerin etkisi ölçülüyor…")
+def _etki_olcumleri(veri, surum=None, kayitlar_metni=None):
+    from tavsiye import etki_takibi
+    return etki_takibi.rapor(veri)
+
+
+def etki_olcumleri(veri):
+    """Etki takibi (F3-06): kayıtlar veya veri değişince yeniden ölçülür."""
+    from tavsiye import etki_takibi
+    kayitlar = etki_takibi.kayitlar(veri)
+    if not kayitlar:
+        return []
+    return _etki_olcumleri(veri, _surum(veri), json.dumps(kayitlar, sort_keys=True, default=str))
+
+
 @st.cache_data
 def dogrulama():
     return json.loads((PROJE / "docs" / "rapor" / "02_dogrulama.json").read_text(encoding="utf-8"))

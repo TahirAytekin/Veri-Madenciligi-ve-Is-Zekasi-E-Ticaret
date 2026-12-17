@@ -35,18 +35,24 @@ def test_sayfa_acilir(uygulama, sayfa):
 
 def test_yapildi_isareti_kaydedilir(uygulama):
     yol = CIKTILAR / "sahte" / "yapilanlar.json"
-    once = yol.read_text(encoding="utf-8") if yol.exists() else None
+    etki = CIKTILAR / "sahte" / "etki_kayitlari.json"           # F3-06: işaret uygulama tarihiyle de kaydedilir
+    onceler = {p: p.read_text(encoding="utf-8") if p.exists() else None for p in (yol, etki)}
     try:
         uygulama.switch_page("sayfalar/aksiyon_plani.py").run()
         kutu = uygulama.checkbox[0]
-        kutu.check().run() if not kutu.value else kutu.uncheck().run()
+        isaretlendi = not kutu.value
+        kutu.check().run() if isaretlendi else kutu.uncheck().run()
         assert not uygulama.exception
         assert yol.exists() and isinstance(json.loads(yol.read_text(encoding="utf-8")), list)
+        kayitlar = json.loads(etki.read_text(encoding="utf-8")) if etki.exists() else {}
+        assert (len(kayitlar) > 0) == isaretlendi
+        assert not uygulama.exception and uygulama.subheader[-1].value == "Uygulanan tavsiyelerin etkisi"
     finally:                                                    # testin izini bırakma
-        if once is None:
-            yol.unlink(missing_ok=True)
-        else:
-            yol.write_text(once, encoding="utf-8")
+        for p, once in onceler.items():
+            if once is None:
+                p.unlink(missing_ok=True)
+            else:
+                p.write_text(once, encoding="utf-8")
 
 
 def test_urun_filtresi_ve_karti(uygulama):
