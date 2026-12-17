@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from modeller.ortak.degerlendir import CIKTILAR
+from tavsiye import etki_takibi
 from web import ortak
 from web.ortak import tl
 
@@ -25,6 +26,10 @@ def isaretle(tid):
     s.symmetric_difference_update({tid})
     YAPILANLAR.parent.mkdir(parents=True, exist_ok=True)
     YAPILANLAR.write_text(json.dumps(sorted(s), ensure_ascii=False), encoding="utf-8")
+    if tid in s:                                    # etki takibi (F3-06): uygulama tarihi = verinin son günü
+        etki_takibi.kaydet(veri, next(x for x in plan["aksiyonlar"] if x["id"] == tid))
+    else:
+        etki_takibi.sil(veri, tid)
 
 
 st.title("Aksiyon Planı")
@@ -83,6 +88,49 @@ st.dataframe(tablo, hide_index=True, width="stretch",
              column_config={"aylık etki (TL)": st.column_config.NumberColumn(format="%,.0f"),
                             "aksiyon": st.column_config.TextColumn(width="large")})
 st.caption(f"{len(s)} tavsiye gösteriliyor.")
+
+# --- Etki takibi (F3-06)
+st.divider()
+st.subheader("Uygulanan tavsiyelerin etkisi")
+st.caption("'Yapıldı' işaretlediğiniz tavsiyenin izlediği metrik, uygulamadan önceki ve sonraki dönemde "
+           "karşılaştırılır; ürün tavsiyelerinde mağazanın geri kalanındaki değişim düşülür (mevsim, kampanya). "
+           "Gürültü bandı: hiçbir şey yapılmamış rastgele ürün ve tarihlerde farkların %90'ı. Nedensellik kanıtı "
+           "değildir; yön ve büyüklük göstergesidir. Yöntem: docs/TAVSIYE_KURALLARI.md → Etki takibi")
+olcumler = ortak.etki_olcumleri(veri)
+if not olcumler:
+    st.info("Henüz 'yapıldı' işaretlenen tavsiye yok. İşaretlediğinizde uygulama tarihi kaydedilir; 4 hafta sonra "
+            "(iade oranında 6 hafta + 21 gün iade süresi) etkisi burada ölçülür.")
+else:
+    DURUM = {"olumlu": "✅ olumlu", "olumsuz": "⛔ olumsuz", "belirsiz": "〰️ gürültü içinde", "bekliyor": "⏳ bekliyor",
+             "yetersiz_veri": "❔ yetersiz veri"}
+
+    def _fark(s, alan):
+        x = s[alan]
+        if x is None:
+            return "—"
+        if s["goreli"]:
+            return f"{x * 100:+.1f}%".replace(".", ",")
+        return (f"{x * 100:+.1f} puan" if s["birim"] == "oran" else f"{x:+.2f}").replace(".", ",")
+
+    e = pd.DataFrame([{
+        "tavsiye": s["baslik"], "uygulama": s["uygulama_tarihi"], "sonuç": DURUM[s["durum"]],
+        "izlenen": s["metrik_baslik"], "fark": _fark(s, "fark"),
+        "gürültü bandı": "—" if s["band_alt"] is None else f"{_fark(s, 'band_alt')} … {_fark(s, 'band_ust')}",
+        "kontrol": s["kontrol"], "beklenen (TL/ay)": s["beklenen_tl"], "gerçekleşen (TL/ay)": s["gerceklesen_tl"],
+        "ölçülebilir": s["olculebilir_tarih"] if s["durum"] == "bekliyor" else "",
+    } for s in olcumler])
+    d = e["sonuç"].value_counts()
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Uygulanan", len(e))
+    k2.metric("Olumlu", int(d.get(DURUM["olumlu"], 0)))
+    k3.metric("Olumsuz", int(d.get(DURUM["olumsuz"], 0)))
+    k4.metric("Bekleyen", int(d.get(DURUM["bekliyor"], 0)))
+    st.dataframe(e, hide_index=True, width="stretch",
+                 column_config={"tavsiye": st.column_config.TextColumn(width="large"),
+                                "beklenen (TL/ay)": st.column_config.NumberColumn(format="%,.0f"),
+                                "gerçekleşen (TL/ay)": st.column_config.NumberColumn(
+                                    format="%,.0f", help="katkı payının aylık değişimi; kontrol yoksa mevsim etkisi "
+                                                         "de içindedir")})
 
 # --- İndir
 plan_metni = "\n".join([f"# Haftalık aksiyon planı ({veri})", ""] + [
