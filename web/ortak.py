@@ -244,6 +244,15 @@ def karar_kutusu(baslik, maddeler):
             st.markdown(f"- {madde}")
 
 
+def siparis_listesi(t):
+    """Talep ve Stok (F5-13): önerilen siparişi olan ürünler, tedarikçiye gönderilecek biçimde (önce tükenecek olan)."""
+    s = t[t.siparis > 0].sort_values("stok_hafta")
+    return pd.DataFrame({"ürün": s["ürün"], "model kodu": s.model_kodu, "kategori": s.kategori,
+                         "stok": s.stok, "haftalık satış hızı": s.haftalik_hiz.round(1),
+                         "stok kaç hafta yeter": s.stok_hafta.round(1), "tahmini tükenme": s.tukenme_tarihi,
+                         "önerilen sipariş": s.siparis.astype(int)})
+
+
 def tavsiye_satiri(t):
     etki = tl(t["etki_tl"]) + "/ay" if t["etki_tl"] is not None else "ölçülmedi"
     return {"öncelik": t.get("sira"), "tavsiye": t["baslik"], "aksiyon": t["aksiyon"], "aylık etki": etki,

@@ -45,6 +45,7 @@ Projeye dönen ya da yeni katılan herkesin ilk okuyacağı sayfa. **Her devirde
 - **Asistanın grafik çizmesi (F4-07 ✅):** yeni araç `grafik_ciz` (metrik veya salt okunur SQL → çizgi/çubuk); grafik panelde çizilir, modele yalnızca özet gider; yarım kalan son hafta/ay için uyarı (model bunu cevapta söylüyor). Gerçek denemede soru başına 0,04–0,12 sent. Araç strict değil: API'nin strict şemalarda toplam 24 isteğe bağlı alan sınırı var (yeni test bu sınırı denetliyor). F4-05 değerlendirmesi Haiku ile yeniden çalıştırıldı: değişiklik yok (%96,9, kaynak %100), grafik istenmeyen soruda grafik çizilmedi.
 - **İnternet demosu (F5-12, kod hazır; [DEMO.md](DEMO.md)):** yalnızca sahte veri, hafif paketler (`web/requirements.txt`, PyTorch/transformers yok), `DEMO=1` ile asistan ve Claude kapalı; ilk açılışta çıktılar üretilir (~30 sn), yorum analizi sahte sonuçları depoda (`web/demo_ciktilar/`). Temiz ortamda: 9 sayfa hatasız, en yüksek bellek 333 MB. CI'da yeni "İnternet demosu" işi. **Yayına alma Tahir'de** (Streamlit Community Cloud, adımlar DEMO.md).
 - **Sepet analizi (F2-11) kapsam dışı:** gerçek 3.138 siparişin yalnızca 107'sinde (%3,4) birden fazla farklı ürün var; en az 5 kez birlikte alınan tek bir ürün çifti var (10 kez, lift 2,6) ve zaten çapraz satış tavsiyesinde. Kategori düzeyinde de birliktelik yok (en sık çiftlerde lift 0,1–0,4: rastlantıdan daha az birlikte alınıyor).
+- **Sipariş listesi (F5-13, 🟦 incelemede):** Talep ve Stok → "Sipariş listesini indir (.csv)": yalnızca önerilen siparişi olan ürünler, önce tükenecek olan başta; seçilen tedarik süresi ve hedef hafta dosya adında. Excel için BOM'lu UTF-8.
 - **Sıradaki adım:** demoyu yayına al (Tahir) → 9. final rapor, sunum, kullanım kılavuzu (F6-02…F6-04). Ekip K-14'ü onaylamalı.
 
 ## Aktif görevler
@@ -53,7 +54,7 @@ Görev üstlenen kişi bir satır ekler, bırakınca siler.
 
 | görev | kim | dal | başladı | son durum (tek cümle) |
 |---|---|---|---|---|
-| — | | | | |
+| F5-13 | Deha | `gorev/F5-13-siparis-listesi` | 18.12 | sipariş listesi indirme düğmesi ve testler hazır; PR incelemede |
 
 ## Gün 1–3 için sıradaki görevler
 1. ~~F0-01: GitHub'a push, collaborator'lar~~ ✅
