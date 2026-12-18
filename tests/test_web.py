@@ -49,6 +49,24 @@ def test_yapildi_isareti_kaydedilir(uygulama):
             yol.write_text(once, encoding="utf-8")
 
 
+def test_siparis_listesi_dugmesi(uygulama):
+    uygulama.switch_page("sayfalar/talep_stok.py").run()
+    assert not uygulama.exception
+    dugme = [d for d in uygulama.get("download_button") if "Sipariş listesini indir" in d.proto.label]
+    assert len(dugme) == 1
+
+
+def test_siparis_listesi_icerigi():
+    import pandas as pd
+    t = pd.DataFrame({"ürün": ["a", "b", "c"], "model_kodu": ["A", "B", "C"], "kategori": ["x", "x", "y"],
+                      "stok": [5, 50, 2], "haftalik_hiz": [2.04, 1.0, 3.0], "stok_hafta": [2.5, 50.0, 0.7],
+                      "tukenme_tarihi": ["2026-01-10", "2027-01-01", "2026-01-03"], "siparis": [13, 0, 25]})
+    s = ortak.siparis_listesi(t)
+    assert s["model kodu"].tolist() == ["C", "A"]                   # siparişi olmayan yok; önce tükenecek başta
+    assert s["önerilen sipariş"].tolist() == [25, 13] and s["haftalık satış hızı"].tolist() == [3.0, 2.0]
+    assert "ürün" in s.to_csv(index=False).encode("utf-8-sig").decode("utf-8-sig")   # Excel için BOM'lu UTF-8
+
+
 def test_urun_filtresi_ve_karti(uygulama):
     uygulama.switch_page("sayfalar/urunler.py").run()
     uygulama.multiselect[0].select("sorunlu").run()
