@@ -9,7 +9,7 @@ from web import ortak
 from web.ortak import sayi, tl, yuzde
 
 STOK_TAKIBI = {
-    "AX": "Satışlar düzenli. Stok tükenmeden ikmal için tedarik süresini haftalık satışla karşılaştır.",
+    "AX": "Satışlar düzenli. Eldeki stok yeni sipariş gelene kadar yetecek mi, kontrol et.",
     "AY": "Haftalık satışları yakından izle ve yoğun dönemler öncesinde stok seviyesini kontrol et.",
     "AZ": "Satış sıçramalarının kampanyalara denk gelip gelmediğini kontrol et. Büyük alımları aşamalara böl.",
     "BX": "Düzenli satış hızına göre belirli aralıklarla stok kontrolü yap.",
@@ -86,15 +86,16 @@ st.caption("Kesikli çizgiler medyanlar. Sağ üst: çok satan ve kârlı (koru,
 # --- Liste
 st.subheader("Ürün listesi")
 sol, orta, sag = st.columns(3)
-durumlar = sol.multiselect("Durum", ["sorunlu", "dikkat", "iyi"], format_func=ortak.DURUM_ETIKET.get)
-kategoriler = orta.multiselect("Kategori", sorted(t.kategori.dropna().unique()))
+durumlar = sol.multiselect("Durum", ["sorunlu", "dikkat", "iyi"], format_func=ortak.DURUM_ETIKET.get,
+                          placeholder="Tüm durumlar")
+kategoriler = orta.multiselect("Kategori", sorted(t.kategori.dropna().unique()), placeholder="Tüm kategoriler")
 etiket = sag.selectbox("Etiket", ["(hepsi)"] + list(ortak.ETIKET_ADI), format_func=lambda e: ortak.ETIKET_ADI.get(e, e))
 st.caption("ABC · Son 90 günlük net satış gelirinin ilk %80’i A, sonraki %15’i B, kalanı C. "
            "XYZ · Son 12 tam haftada satışlar X düzenli, Y değişken, Z düzensiz. "
            "Sınıflar mağazanın tamamına göre belirlenir.")
 sol, sag = st.columns(2)
-abc = sol.multiselect("ABC · Gelir payı", sorted(t.ABC.unique()), key="urun_abc")
-xyz = sag.multiselect("XYZ · Satış düzeni", sorted(t.XYZ.unique()), key="urun_xyz")
+abc = sol.multiselect("ABC · Gelir payı", sorted(t.ABC.unique()), key="urun_abc", placeholder="Tüm gelir grupları")
+xyz = sag.multiselect("XYZ · Satış düzeni", sorted(t.XYZ.unique()), key="urun_xyz", placeholder="Tüm satış düzenleri")
 s = t[ortak.filtre(t.durum, durumlar) & ortak.filtre(t.kategori, kategoriler)
       & ortak.filtre(t.ABC, abc) & ortak.filtre(t.XYZ, xyz)]
 if etiket != "(hepsi)":
@@ -102,7 +103,7 @@ if etiket != "(hepsi)":
 if s.empty:
     st.info("Bu filtrelere uyan ürün yok. Bir veya daha fazla filtreyi temizleyin.")
     st.stop()
-st.caption(f"{len(t)} ürünün {len(s)} tanesi listeleniyor.")
+st.caption(f"Listelenen ürün sayısı · {len(s)} / {len(t)}")
 s = s.assign(_sira=s.durum.map({"sorunlu": 0, "dikkat": 1, "iyi": 2})).sort_values(["_sira", "ciro_90"],
                                                                                  ascending=[True, False])
 st.dataframe(
@@ -132,7 +133,7 @@ r = segmentler.loc[kod]
 pay = yuzde(r.gelir_payi, 2) if pd.notna(r.gelir_payi) else "pozitif net satış yok"
 if pd.notna(r.segment):
     st.markdown(f"**{r.segment}** · Gelir payı {pay} · Haftalık ortalama {sayi(r.haftalik_ortalama, 1)} adet")
-    st.info(STOK_TAKIBI[r.segment])
+    st.info(f"**Stok takibi** · {STOK_TAKIBI[r.segment]}")
 elif r.xyz_durum == "Yetersiz geçmiş":
     st.info(f"Gelir payı {pay} · {r.hafta_sayisi}/12 hafta mevcut. Satış düzeni için 12 tam hafta gerekir.")
 elif r.xyz_durum == "Satış yok":
@@ -188,4 +189,4 @@ if k["tavsiyeler"]:
         f"{x['baslik']} → {x['aksiyon']}" + (f" (**{tl(x['etki_tl'])}/ay**)" if x["etki_tl"] is not None else "")
         for x in k["tavsiyeler"]])
 else:
-    ortak.karar_kutusu("Bu ürün için", ["Bu ürüne özel bir tavsiye yok."])
+    ortak.karar_kutusu("Bu ürün için", ["Tavsiye motorundan ek bir öneri gelmedi."])
