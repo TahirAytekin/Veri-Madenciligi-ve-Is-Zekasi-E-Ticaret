@@ -153,3 +153,33 @@ def test_internet_demosunda_asistan_ve_claude_kapali(monkeypatch):
     assert not at.exception and not at.chat_input and any("kapalı" in x.value for x in at.info)
     at.switch_page("sayfalar/musteri_sesi.py").run()
     assert not at.exception and at.toggle[0].disabled
+
+def test_uyari_listesi_genel_bakista(uygulama):
+    """F3-07: uyarilar.json varsa Genel Bakış'ta 🔔 listesi çıkar; yoksa bölüm hiç görünmez."""
+    yol = CIKTILAR / "sahte" / "uyarilar.json"
+    once = yol.read_text(encoding="utf-8") if yol.exists() else None
+    try:
+        yol.parent.mkdir(parents=True, exist_ok=True)
+        yol.write_text(json.dumps([{"id": "t1", "baslik": "Test uyarısı", "aksiyon": "Test aksiyonu",
+                                    "ilk_gorulme": "2026-10-01", "yeni": True}], ensure_ascii=False),
+                       encoding="utf-8")
+        uygulama.switch_page("sayfalar/genel_bakis.py").run()
+        assert not uygulama.exception, [str(e.value) for e in uygulama.exception]
+        assert any("Stok ve iade uyarıları: 1 (1 yeni)" in x.label for x in uygulama.expander)
+        yol.unlink()
+        uygulama.switch_page("sayfalar/genel_bakis.py").run()
+        assert not uygulama.exception
+        assert not any("Stok ve iade uyarıları" in x.label for x in uygulama.expander)
+    finally:                                                    # testin izini bırakma
+        if once is None:
+            yol.unlink(missing_ok=True)
+        else:
+            yol.write_text(once, encoding="utf-8")
+
+
+def test_demo_uyari_adimini_uretir():
+    """İnternet demosu ciktilar/ olmadan açılır: uyarılar da demo adımlarında olmalı (yoksa 🔔 listesi boş kalır)."""
+    import calistir
+    from web import demo
+    assert "uyari" in demo.DEMO_ADIMLARI
+    assert set(demo.DEMO_ADIMLARI) <= set(calistir.ADIMLAR)

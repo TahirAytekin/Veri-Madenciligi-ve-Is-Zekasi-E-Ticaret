@@ -16,7 +16,7 @@ from hazirlama.ortak import PROJE, VERI
 from modeller.ortak.degerlendir import CIKTILAR
 
 HAZIR_CIKTILAR = PROJE / "web" / "demo_ciktilar"
-DEMO_ADIMLARI = ["kalip", "stok", "durum", "tavsiye", "kart", "rapor"]
+DEMO_ADIMLARI = ["kalip", "stok", "durum", "tavsiye", "uyari", "kart", "rapor"]
 
 
 def demo_mu():
