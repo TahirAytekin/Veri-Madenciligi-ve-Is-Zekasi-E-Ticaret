@@ -58,6 +58,29 @@ def test_urun_filtresi_ve_karti(uygulama):
     assert not uygulama.exception
 
 
+def test_urun_segmentleri_liste_ve_karti_birlikte_filtreler():
+    at = AppTest.from_file(str(UYGULAMA), default_timeout=300)
+    at.session_state["veri"] = "sahte"
+    at.run()
+    at.switch_page("sayfalar/urunler.py").run()
+    assert not at.exception
+    tumu = at.dataframe[0].value
+    at.multiselect(key="urun_abc").set_value(["A"])
+    for sinif in ("X", "Z"):
+        at.multiselect(key="urun_xyz").set_value([sinif]).run()
+        assert not at.exception
+        beklenen = tumu[(tumu.ABC == "A") & (tumu.XYZ == sinif)]
+        assert len(beklenen) > 0
+        assert set(at.dataframe[0].value.model_kodu) == set(beklenen.model_kodu)
+        assert len(at.selectbox[-1].options) == len(beklenen)
+        assert any(f"**A{sinif}**" in m.value for m in at.markdown)
+
+    at.multiselect(key="urun_abc").set_value([])
+    at.multiselect(key="urun_xyz").set_value(["Yetersiz geçmiş"]).run()
+    assert not at.exception
+    assert any("12 tam hafta gerekir" in i.value for i in at.info)
+
+
 def test_filtre_bos_secimde_hepsi():
     import pandas as pd
     s = pd.Series(["a", "b"])
