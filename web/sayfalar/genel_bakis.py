@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from tavsiye import uyari
 from web import ortak
 from web.ortak import tl, yuzde
 
@@ -30,6 +31,13 @@ for satir in range(0, len(kpi), 4):
         kol.metric(k["baslik"], bicim(k["deger"]), delta,
                    delta_color="off" if iyi in (None, 0) or pd.isna(iyi) else ("normal" if iyi > 0 else "inverse"),
                    help=f"Önceki 30 gün: {bicim(k['onceki'])}" if k["onceki"] is not None else None)
+
+# --- Stok ve iade uyarıları (calistir.py üretir)
+stok_iade = uyari.oku(veri)
+if stok_iade:
+    with st.expander(f"🔔 Stok ve iade uyarıları: {len(stok_iade)} ({sum(u['yeni'] for u in stok_iade)} yeni)"):
+        for u in stok_iade:
+            st.markdown(f"{'🆕 ' if u['yeni'] else ''}**{u['baslik']}**  \n↳ {u['aksiyon']}")
 
 st.divider()
 sol, sag = st.columns([1, 2])
