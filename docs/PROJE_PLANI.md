@@ -209,6 +209,7 @@ Her model için: aktarılabilir özellikler, gerçek veride baseline karşılaş
 | F3-03 | Önceliklendirme (beklenen etki × güven) ve **haftalık aksiyon planı**: ilk 10 aksiyon, toplam beklenen kazanç | P1 | F3-02 | `ciktilar/<veri>/tavsiyeler.json`, `aksiyon_plani.json` | Tahir | ✅ |
 | F3-04 | **Müşteri sorusu cevap önerici:** soru metni → konu, boy/kilo çıkarımı → `beden_oner()` + kalıp eğilimi + ürün bilgisi → satıcının mağaza üslubunda cevap taslağı (LLM ile) | P1 | F2-04, F0-03 | `tavsiye/cevap_oner.py` | Tahir | ✅ |
 | F3-05 | **Ürün sağlık kartı:** ürün başına satış, trend, iade riski, kalıp, duygu, katkı payı, ilgili tavsiyeler | P1 | F2-02, F2-04, F2-06 | `tavsiye/urun_karti.py` | Tahir | ✅ |
+| F3-07 | **Stok ve iade uyarıları:** stok tükenme ve iade artışı kuralları ayrı listelenir, yeni çıkanlar işaretli (e-posta yok) | P2 | F3-03, F6-01 | `tavsiye/uyari.py`, Genel Bakış | Yakup | ✅ |
 
 ### F4 — RAG asistanı (Gün 8–12)
 
