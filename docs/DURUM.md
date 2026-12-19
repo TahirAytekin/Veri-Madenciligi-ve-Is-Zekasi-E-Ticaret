@@ -53,7 +53,7 @@ Görev üstlenen kişi bir satır ekler, bırakınca siler.
 
 | görev | kim | dal | başladı | son durum (tek cümle) |
 |---|---|---|---|---|
-| F2-13 | Selim | `gorev/F2-13-urun-segmentasyonu` | 16.12.2026 | ABC ve XYZ filtreleri ile stok önerileri Ürünler ekranında. Son kontroller bekleniyor. |
+| F2-13 | Selim | `gorev/F2-13-urun-segmentasyonu` | 16.12.2026 | 🟦 [PR #31](https://github.com/TahirAytekin/Veri-Madenciligi-ve-Is-Zekasi-E-Ticaret/pull/31) incelemeye hazır. [Kontrol adımları ve ekran görüntüsü](modeller/F2-13.md) eklendi. |
 
 ## Gün 1–3 için sıradaki görevler
 1. ~~F0-01: GitHub'a push, collaborator'lar~~ ✅
@@ -94,6 +94,7 @@ Yarım bırakılıp devralınmayı bekleyen görevler (devir notu bağlantısıy
 | Yakup | [yakup-ayata](https://github.com/yakup-ayata) | — | ⬜ |
 
 ## Son devir notları
+- 2026-12-19 — Selim — [F2-13 son kontrol ve kullanım kılavuzu](modeller/F2-13.md)
 - 2026-12-19 — Selim — [F2-13 Ürünler ekranı ve stok önerileri](devir/2026-12-19-selim-F2-13.md)
 - 2026-12-18 — Selim — [F2-13 ürünlerin gelir payı ve haftalık satış düzeni](devir/2026-12-18-selim-F2-13.md)
 - 2026-10-24 — Tahir — [Başlangıç: veri altyapısı ve proje planı](devir/2026-10-24-tahir-baslangic.md)

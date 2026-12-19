@@ -199,7 +199,7 @@ Her model için: aktarılabilir özellikler, gerçek veride baseline karşılaş
 | F2-10 | **İndirim etkisi:** esneklik sahtede (doğru cevapla) doğrulanır, gerçek kupon dönemlerinde tahmin edilen ve gerçekleşen artış karşılaştırılır | P2 | F2-01 | katsayılar + kart | Tahir | ✅ (ölçülemedi: veri yetersiz + ters nedensellik; 1,5 varsayımı kalır) |
 | F2-11 | **Birlikte alım ve portföy:** gerçek sepetlerde birliktelik kuralları; ürün portföy kümeleri (yıldız / sorunlu / ölü stok) | P2 | F1-02 | kurallar + skorlar | — | ⛔ kapsam dışı (26.10: gerçek siparişlerin %3,4'ünde birden fazla ürün; ≥5 kez görülen tek ürün çifti var ve çapraz satış kuralında; kategori çiftlerinde lift 0,1–0,4) |
 | F2-12 | **Doğrulama raporu:** tüm modeller için tek tablo. Sahtede doğru cevap kontrolü, gerçekte model vs baseline, sınırlar. Web'deki "Model Doğrulama" sayfasının içeriği | P1 | F2-02…F2-06 | `docs/rapor/02_dogrulama.md` + `ciktilar/<veri>/dogrulama.json` | Tahir | ✅ |
-| F2-13 | Ürünlerin gelir payı (ABC) ve haftalık satış düzeni (XYZ) | P2 | F3-05, F2-05 | `analiz/abc_xyz.py` ve Ürünler ekranı | Selim | 🟨 |
+| F2-13 | Ürünlerin gelir payı (ABC) ve haftalık satış düzeni (XYZ) | P2 | F3-05, F2-05 | `analiz/abc_xyz.py` ve [Ürünler ekranı](modeller/F2-13.md) | Selim | 🟦 |
 
 ### F3 — Tavsiye ve karar destek motoru (Gün 8–9)
 
