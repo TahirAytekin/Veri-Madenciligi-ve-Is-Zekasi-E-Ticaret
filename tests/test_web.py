@@ -154,6 +154,7 @@ def test_internet_demosunda_asistan_ve_claude_kapali(monkeypatch):
     at.switch_page("sayfalar/musteri_sesi.py").run()
     assert not at.exception and at.toggle[0].disabled
 
+
 def test_uyari_listesi_genel_bakista(uygulama):
     """F3-07: uyarilar.json varsa Genel Bakış'ta 🔔 listesi çıkar; yoksa bölüm hiç görünmez."""
     yol = CIKTILAR / "sahte" / "uyarilar.json"
