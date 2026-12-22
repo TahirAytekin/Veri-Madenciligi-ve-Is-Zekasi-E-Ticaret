@@ -127,8 +127,8 @@ etkisi", üretim hattı adımı `etki` → `ciktilar/<veri>/etki_takibi.json`.
   plasebo dağılımlarının medyanı ≈ 0 (yöntem hiçbir şey yapılmamışken etki uydurmuyor; `tests/test_etki_takibi.py`).
 - **Sonuç:** fark bandın dışında ve metriğin iyi yönündeyse **olumlu**, kötü yönündeyse **olumsuz**, bandın içindeyse
   **gürültü içinde**; metrik hesaplanamıyorsa (az örnek) **yetersiz veri**.
-- **Gerçekleşen TL/ay:** katkı payının aylık değişimi; ürün tavsiyesinde mağazanın geri kalanındaki değişim ürünün
-  büyüklüğüyle orantılanıp düşülür. Tavsiyedeki beklenen etkinin (üst sınır) yanında gösterilir.
+- **Gerçekleşen TL/ay:** katkı payının aylık değişimi; ürün tavsiyesinde mağazanın geri kalanındaki göreli değişim
+  ürünün kendi katkısına uygulanıp düşülür (zarar eden üründe zarar da aynı oranda büyür). Tavsiyedeki beklenen etkinin (üst sınır) yanında gösterilir.
 
 **Sınırlar.** Bu bir deney değildir: satıcı aynı dönemde başka şeyler de değiştirmiş olabilir, aynı ürüne iki tavsiye
 uygulandıysa etkileri ayrılamaz. Gerçek veride ürün başına satış az olduğu için çoğu ürün tavsiyesi "gürültü içinde"
