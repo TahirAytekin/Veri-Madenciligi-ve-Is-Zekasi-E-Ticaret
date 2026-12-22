@@ -14,6 +14,8 @@ m.hesapla("iade_orani", veri="gercek")                                          
 m.hesapla("ciro_net", veri="sahte", baslangic="2026-09-01", bitis="2026-09-30")  # bitis günü dahil
 m.hesapla("iade_orani", veri="gercek", kirilim="kategori")                      # kategori bazında
 m.hesapla("ciro_net", veri="gercek", kirilim="hafta")                           # haftalık seri
+m.hesapla("iade_orani", veri="gercek", filtre={"model_kodu": ["set01"]})         # tek ürün (sütun: kırılımlardan)
+m.hesapla("iade_orani", veri="gercek", filtre={"model_kodu": ["set01"]}, haric=True)  # o ürün hariç mağaza
 m.donem_karsilastir("ciro_net", "gercek", "2026-10-01", "2026-10-23")           # önceki eşit dönemle
 m.ozet("gercek")                                                                # son 30 günün ana KPI'ları
 m.metrik_listesi()                                                              # tüm tanımlar (tablo)

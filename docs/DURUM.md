@@ -46,6 +46,7 @@ Projeye dönen ya da yeni katılan herkesin ilk okuyacağı sayfa. **Her devirde
 - **İnternet demosu (F5-12, kod hazır; [DEMO.md](DEMO.md)):** yalnızca sahte veri, hafif paketler (`web/requirements.txt`, PyTorch/transformers yok), `DEMO=1` ile asistan ve Claude kapalı; ilk açılışta çıktılar üretilir (~30 sn), yorum analizi sahte sonuçları depoda (`web/demo_ciktilar/`). Temiz ortamda: 9 sayfa hatasız, en yüksek bellek 333 MB. CI'da yeni "İnternet demosu" işi. **Yayına alma Tahir'de** (Streamlit Community Cloud, adımlar DEMO.md).
 - **Sepet analizi (F2-11) kapsam dışı:** gerçek 3.138 siparişin yalnızca 107'sinde (%3,4) birden fazla farklı ürün var; en az 5 kez birlikte alınan tek bir ürün çifti var (10 kez, lift 2,6) ve zaten çapraz satış tavsiyesinde. Kategori düzeyinde de birliktelik yok (en sık çiftlerde lift 0,1–0,4: rastlantıdan daha az birlikte alınıyor).
 - **Kullanım kılavuzu (F6-04, 🟦 incelemede):** [KULLANIM.md](KULLANIM.md): kurulum (sahte/gerçek, `.env` alanları), 9 sayfanın kullanımı, haftalık akış, güncelleme komutları, sayıları okuma notları, sorun giderme. README'ye bağlandı; `git clone` satırı gerçek depo adresiyle düzeltildi.
+- **Tavsiye etki takibi (F3-06, 🟦 incelemede, [kurallar → Etki takibi](TAVSIYE_KURALLARI.md#etki-takibi-f3-06)):** Aksiyon Planı'nda "yapıldı" işaretlenen tavsiye uygulama tarihiyle kaydedilir; 4 hafta sonra (iade oranında 6 hafta + 21 gün) izlenen metrik önce/sonra karşılaştırılır. Ürün tavsiyelerinde fark içinde fark (kontrol: mağazanın geri kalanı), plasebo gürültü bandı (sahtede tüm medyanlar ≈ 0), beklenen ve gerçekleşen TL/ay yan yana. `analiz/metrikler.hesapla` artık `filtre` / `haric` alıyor (tek ürün, ürün hariç mağaza). Sahte veride planı geçmişe uygulanmış sayan denemede (`--deneme 2026-06-01`) 10 aksiyonun 9'u gürültü içinde, 1'i olumsuz: sahtede tavsiyeler gerçekten uygulanmadığı için beklenen sonuç.
 - **Sıradaki adım:** demoyu yayına al (Tahir) → 9. final rapor, sunum, kullanım kılavuzu (F6-02…F6-04). Ekip K-14'ü onaylamalı.
 
 ## Aktif görevler
@@ -56,6 +57,7 @@ Görev üstlenen kişi bir satır ekler, bırakınca siler.
 |---|---|---|---|---|
 | F6-04 | Deha | `gorev/F6-04-kullanim-kilavuzu` | 16.12 | `docs/KULLANIM.md` yazıldı, README bağlandı; PR incelemede |
 | F2-13 | Selim | `gorev/F2-13-urun-segmentasyonu` | 16.12.2026 | 🟦 [PR #31](https://github.com/TahirAytekin/Veri-Madenciligi-ve-Is-Zekasi-E-Ticaret/pull/31) incelemeye hazır. [Kontrol adımları ve ekran görüntüsü](modeller/F2-13.md) eklendi. |
+| F3-06 | Deha | `gorev/F3-06-tavsiye-etki-takibi` | 17.12 | etki takibi, panel bölümü ve testler hazır; PR incelemede |
 
 ## Gün 1–3 için sıradaki görevler
 1. ~~F0-01: GitHub'a push, collaborator'lar~~ ✅
