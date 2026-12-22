@@ -5,6 +5,7 @@
     python hazirlama/sahte_veri_uret.py                       # ana sahte veri (tohum 42) -> veri/sahte/
     python hazirlama/sahte_veri_uret.py --tohum 1             # sağlamlık kontrolü için  -> veri/sahte_t1/ (git'e girmez)
     python hazirlama/sahte_veri_uret.py --v1 [--tohum 1]      # F1-06 öncesi üretici     -> veri/sahte_v1[_t1]/ (git'e girmez)
+    python hazirlama/sahte_veri_uret.py --v4                  # Kasım–Aralık 2026 fiyat seviyesi -> veri/sahte_v4/ (git'e girmez)
 
 Dağılımlar gerçek verinin özetlerinden ayarlandı (kategori karışımı, fiyat aralıkları, saat/gün
 deseni, il dağılımı, indirim türleri, kargo süreleri, puan dağılımı, soru konuları). Hiçbir gerçek
@@ -65,11 +66,11 @@ TESLIM_DONUSUMU = 0.9        # D3: birincil talep → teslim edilen satış biri
 PENCERE = (date(2025, 10, 23), date(2026, 7, 16))
 IADE_EGILIMI = 4.5           # D4: iade olasılığı penceren başından sonuna bu kat artar (önce ve sonra sabit)
 MAGAZA = "DEMOSTORE"
-SURUM = "v1" if "--v1" in sys.argv else "v3" if "--v3" in sys.argv else "v2"
+SURUM = "v1" if "--v1" in sys.argv else "v3" if "--v3" in sys.argv else "v4" if "--v4" in sys.argv else "v2"
 if SURUM == "v1":   # karşılaştırma için F1-06 öncesi üretici: aynı tohumla eski veriyi birebir üretir
     KATEGORI_IADE, UYUM_SINIR, KALIP_OLASILIK, BEDEN_SECIMI = {}, 99, [0.20, 0.65, 0.15], [0.75, 0.15, 0.10]
     DAR_KATSAYI, BOL_KATSAYI, NEDEN_BEDEN_AGIRLIGI, SORUNLU_ORANI, URUN_SAPMA = 0.30, 0.32, 3.0, 0.035, 0
-CIKTI = VERI / ("sahte" + {"v1": "_v1", "v2": "", "v3": "_v3"}[SURUM] + ("" if TOHUM == 42 else f"_t{TOHUM}"))
+CIKTI = VERI / ("sahte" + {"v1": "_v1", "v2": "", "v3": "_v3", "v4": "_v4"}[SURUM] + ("" if TOHUM == 42 else f"_t{TOHUM}"))
 
 rng = np.random.default_rng(TOHUM)
 
@@ -104,6 +105,13 @@ KATEGORILER = [
 ]
 KAT = {k[0]: dict(zip(["ad", "is_birimi", "komisyon", "beden_seti", "fiyat", "talep", "mevsim",
                        "model_sayisi", "kod"], k)) for k in KATEGORILER}
+
+# v4: fiyat seviyesi, 05.11–22.12.2026 gerçek katalogundan (brüt ≈ net / 0,895; 10.–90. yüzdelik). Yalnızca örneği yeterli
+# (≥20 ürün) ve aralığı belirgin dışında kalan kategoriler değişir; rastgele sayı dizisi v2 ile aynı kalır.
+FIYAT_V4 = {"Eşofman Altı": (579, 1299), "T-Shirt": (629, 1499)}
+if SURUM == "v4":
+    for ad, aralik in FIYAT_V4.items():
+        KAT[ad]["fiyat"] = aralik
 
 # Aylık mevsim çarpanları (Ocak..Aralık)
 MEVSIM = {
@@ -974,7 +982,7 @@ sorular["cevap_suresi_dk"] = (sorular.cevap_tarihi - sorular.soru_tarihi).dt.tot
 # Ortalama, gerçek veriye göre ayarlanır (HEDEF_IADE_ORANI: teslim edilen birimlere göre iade talebi).
 
 # K1 (v2): finans İade / Satış test öncesi gerçekteki %8,2'ye uysun diye (v1: talep %16,3 hedefi)
-HEDEF_IADE_ORANI = 0.117 if SURUM == "v2" else 0.163
+HEDEF_IADE_ORANI = 0.117 if SURUM in ("v2", "v4") else 0.163
 IADE_NEDENI = {
     "SMALLSIZE": "Bedeni/Ebatı Küçük Geldi", "BIGSIZE": "Bedeni/Ebatı Büyük Geldi", "DISLIKE": "Beğenmedim",
     "DAMAGEDITEM": "Kusurlu ürün gönderildi", "WRONGITEM": "Yanlış ürün gönderildi",
