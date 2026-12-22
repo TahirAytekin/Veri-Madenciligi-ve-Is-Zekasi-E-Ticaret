@@ -1,0 +1,141 @@
+{
+ "aciklama": "v6: gerçek barkodlu satışlardan (05.11–22.12.2026, 616 adet) kategori adet payı (%) ve satış ağırlıklı brüt fiyat q10–q90; 'talep' ağırlıkları hazirlama/kalibrasyon_v6.py ile yinelemeli ayarlanır",
+ "hedef_adet_payi": {
+  "Jeans": 22.89,
+  "Eşofman Altı": 12.69,
+  "Bluz": 11.6,
+  "Kemer": 10.8,
+  "T-Shirt": 8.33,
+  "Alt - Üst Takım": 6.94,
+  "Spor Eşofman Takımı": 5.75,
+  "Pantolon": 5.75,
+  "Body": 5.45,
+  "Oxford Ayakkabı": 3.96,
+  "Sneaker": 1.39,
+  "Şort & Bermuda": 1.29,
+  "Ceket": 0.79,
+  "Hırka": 0.79,
+  "Spor T-Shirt": 0.2,
+  "Sweatshirt": 0.2,
+  "Etek": 0.2,
+  "Gömlek": 0.2,
+  "Kar Botu": 0.2,
+  "Yağmurluk & Rüzgarlık": 0.2,
+  "Pijama Altı": 0.2,
+  "Çorap": 0.2
+ },
+ "fiyat": {
+  "Eşofman Altı": [
+   643,
+   1499
+  ],
+  "Kemer": [
+   425,
+   550
+  ],
+  "Şort & Bermuda": [
+   749,
+   1499
+  ],
+  "Bluz": [
+   675,
+   720
+  ],
+  "Spor T-Shirt": [
+   549,
+   799
+  ],
+  "T-Shirt": [
+   655,
+   1499
+  ],
+  "Body": [
+   669,
+   849
+  ],
+  "Alt - Üst Takım": [
+   1490,
+   1899
+  ],
+  "Jeans": [
+   943,
+   2449
+  ],
+  "Pantolon": [
+   696,
+   1250
+  ],
+  "Ceket": [
+   999,
+   2499
+  ],
+  "Sweatshirt": [
+   899,
+   1499
+  ],
+  "Hırka": [
+   899,
+   1499
+  ],
+  "Etek": [
+   699,
+   1299
+  ],
+  "Gömlek": [
+   649,
+   999
+  ],
+  "Spor Eşofman Takımı": [
+   1220,
+   1790
+  ],
+  "Oxford Ayakkabı": [
+   1599,
+   2499
+  ],
+  "Kar Botu": [
+   1999,
+   2999
+  ],
+  "Sneaker": [
+   999,
+   1799
+  ],
+  "Yağmurluk & Rüzgarlık": [
+   999,
+   1999
+  ],
+  "Pijama Altı": [
+   449,
+   699
+  ],
+  "Çorap": [
+   99,
+   199
+  ]
+ },
+ "talep": {
+  "Eşofman Altı": 330.65,
+  "Kemer": 242.82,
+  "Şort & Bermuda": 106.9,
+  "Bluz": 453.05,
+  "Spor T-Shirt": 7.71,
+  "T-Shirt": 405.11,
+  "Body": 88.52,
+  "Alt - Üst Takım": 311.1,
+  "Jeans": 818.45,
+  "Pantolon": 35.77,
+  "Ceket": 26.06,
+  "Sweatshirt": 3.84,
+  "Hırka": 7.26,
+  "Etek": 24.79,
+  "Gömlek": 1.56,
+  "Spor Eşofman Takımı": 24.87,
+  "Oxford Ayakkabı": 117.37,
+  "Kar Botu": 4.16,
+  "Sneaker": 14.86,
+  "Yağmurluk & Rüzgarlık": 64.0,
+  "Pijama Altı": 73.51,
+  "Çorap": 6.65
+ }
+}

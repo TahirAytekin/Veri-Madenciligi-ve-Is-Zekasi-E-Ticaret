@@ -20,6 +20,7 @@ from ortak import TABLOLAR, VERI, hepsini_oku  # noqa: E402
 
 PENCERE_BASI = pd.Timestamp("2026-10-24")   # eski test penceresi 23.10.2026'da bitti; örtüşme yok
 OLGUNLASMA_GUN = 21                          # analiz.metrikler.OLGUNLASMA_GUN ile aynı
+MAKS_ILK_TESLIM_GUN = 10                     # ilk siparişle en erken teslim arası; fazlası "son hareket"e göre kesilmiş çekim
 MIN_TAM_HAFTA = 6                            # talep modeli (F2-05) test penceresi; altında "yetersiz veri"
 MIN_OLGUN_SATIR = 1000                       # altında iade modelleri "yetersiz veri" (✓/✗ değil)
 MIN_BARKOD_DOLU = 0.99                       # siparis_satirlari.barkod dolu oranı
@@ -58,6 +59,13 @@ def kontrol(t, baslangic=PENCERE_BASI):
              f"ilk 14 gün günlük ort / sonrası = {oran:.2f} (≥ {MIN_ILK_HAFTA_ORANI})")
     else:
         ekle("çekim ilk haftalarda kesilmemiş", False, "14 günden kısa veri")
+
+    # Çekim "son hareket" tarihine göre kesilmişse en erken teslim, pencere başından çok sonra çıkar (22.12.2026'da görüldü:
+    # siparişler 05.11'den, en erken teslim 11.12'den). Bu durumda yalnızca geç teslim edilenler kalır: yanlı örnek.
+    teslim = s.teslim_tarihi.dropna()
+    gecikme = (teslim.min() - s.siparis_tarihi.min()).days if len(teslim) else 999
+    ekle("çekim teslim tarihine göre kesilmemiş", gecikme <= MAKS_ILK_TESLIM_GUN,
+         f"en erken teslim, ilk siparişten {gecikme} gün sonra (≤ {MAKS_ILK_TESLIM_GUN})")
 
     dolu = sat.barkod.notna().mean() if len(sat) else 0
     ekle("satırlarda barkod var", dolu >= MIN_BARKOD_DOLU, f"dolu oran {dolu:.3f} (≥ {MIN_BARKOD_DOLU})")
