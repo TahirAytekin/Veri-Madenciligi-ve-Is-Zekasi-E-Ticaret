@@ -8,5 +8,11 @@ port = 8501
 [browser]
 gatherUsageStats = false
 
+# Renkler: design-system/satici-karar-destek/MASTER.md (ui-ux-pro-max). Ayrıntılı stil web/stil.py içinde.
 [theme]
-primaryColor = "#2a78d6"
+base = "light"
+primaryColor = "#1E40AF"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F8"
+textColor = "#1E293B"
+baseRadius = "0.5rem"

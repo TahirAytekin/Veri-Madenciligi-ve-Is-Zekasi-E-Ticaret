@@ -35,9 +35,10 @@ for satir in range(0, len(kpi), 4):
 # --- Stok ve iade uyarıları (calistir.py üretir)
 stok_iade = uyari.oku(veri)
 if stok_iade:
-    with st.expander(f"🔔 Stok ve iade uyarıları: {len(stok_iade)} ({sum(u['yeni'] for u in stok_iade)} yeni)"):
+    with st.expander(f"Stok ve iade uyarıları: {len(stok_iade)} ({sum(u['yeni'] for u in stok_iade)} yeni)",
+                     icon=":material/notifications:"):
         for u in stok_iade:
-            st.markdown(f"{'🆕 ' if u['yeni'] else ''}**{u['baslik']}**  \n↳ {u['aksiyon']}")
+            st.markdown(f"{':orange-badge[Yeni]  ' if u['yeni'] else ''}**{u['baslik']}**  \n↳ {u['aksiyon']}")
 
 st.divider()
 sol, sag = st.columns([1, 2])
@@ -76,7 +77,7 @@ with sol:
     sira = {"yuksek": 0, "orta": 1, "dusuk": 2}
     uyarilar = sorted([i for i in rapor["icgoruler"] if i["yon"] == "olumsuz"], key=lambda i: sira[i["onem"]])[:5]
     for i in uyarilar:
-        with st.expander(("🔴 " if i["onem"] == "yuksek" else "🟡 ") + i["baslik"]):
+        with st.expander((":red-badge[Yüksek]  " if i["onem"] == "yuksek" else ":orange-badge[Orta]  ") + i["baslik"]):
             st.write(i["aciklama"])
     if not uyarilar:
         st.success("Olumsuz bir içgörü yok.")
@@ -87,7 +88,7 @@ with sag:
     for x in plan["aksiyonlar"][:5]:
         etki = f" · **{tl(x['etki_tl'])}/ay**" if x["etki_tl"] is not None else ""
         st.markdown(f"**{x['sira']}.** {x['baslik']}{etki}  \n↳ {x['aksiyon']}")
-    st.page_link("sayfalar/aksiyon_plani.py", label="Tüm plan ve tavsiyeler", icon="✅")
+    st.page_link("sayfalar/aksiyon_plani.py", label="Tüm plan ve tavsiyeler", icon=":material/arrow_forward:")
 
 ortak.karar_kutusu("Bu hafta", [
     f"Planın ilk {min(len(plan['aksiyonlar']), 7)} ölçülebilir aksiyonu ayda en fazla "

@@ -164,15 +164,11 @@ with sol:
                                 hover="%{x|%d.%m} haftası: %{y} adet<extra></extra>", yukseklik=260),
                     width="stretch")
 with sag:
-    ka, ms, st_ = k["kalip"], k["musteri_sesi"], k["stok"]
+    ms, st_ = k["musteri_sesi"], k["stok"]
     satirlar = []
-    if ka:
-        satirlar.append(f"**Kalıp:** {ka['etiket']} — {sayi(ka['beden_iadesi'])} beden iadesinin "
-                        f"{yuzde(ka['skor'], 0)} kadarı 'küçük geldi'")
     if ms:
-        konu = f"; en sık şikâyet: {ms['en_sik_sikayet'].replace('_', '/')}" if ms["en_sik_sikayet"] else ""
-        satirlar.append(f"**Müşteri sesi:** {ms['yorum']} yorum, puan {ms['ortalama_puan']:.1f}".replace(".", ",")
-                        + f", şikâyetli yorum {yuzde(ms['sikayetli_yorum_payi'], 0)}{konu}")
+        puan = f"{ms['ortalama_puan']:.1f}".replace(".", ",")
+        satirlar.append(f"**Müşteri yorumları:** {ms['yorum']} yorum, ortalama puan {puan}")
     if st_:
         if st_["temsili"]:
             satirlar.append(f"**Stok:** temsili ({sayi(st_['stok'])}); süre hesaplanmaz")

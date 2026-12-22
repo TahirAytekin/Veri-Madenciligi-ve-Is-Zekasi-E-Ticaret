@@ -1,3 +1,6 @@
+# Üçüncü taraf skill dosyaları denetlenmez
+extend-exclude = [".claude", "design-system"]
+
 # Kod stili kontrolü: python -m ruff check .   (otomatik düzeltme: --fix)
 line-length = 120
 target-version = "py314"

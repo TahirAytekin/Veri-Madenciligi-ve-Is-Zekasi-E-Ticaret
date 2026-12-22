@@ -38,29 +38,7 @@ with sag:
                     width="stretch")
     st.caption(f"{m.MIN_ORNEK}'dan az olgun teslimi olan kategoriler gösterilmez.")
 
-# --- Kalıp tablosu
-st.subheader("Kalıp tablosu")
-kalip = ortak.tahmin(veri, "F2-04_kalip")
-if kalip is None:
-    st.info("Kalıp tablosu yok: `python calistir.py --sadece kalip`")
-else:
-    kalip = kalip.assign(ürün=kalip.model_kodu.map(adlar))
-    goster = st.radio("Göster", ["dar ve bol", "hepsi"], horizontal=True)
-    t = kalip[kalip.kalip.isin(["dar", "bol"])] if goster == "dar ve bol" else kalip
-    t = t.sort_values(["beden_iadesi"], ascending=False)
-    st.dataframe(t[["ürün", "kategori", "kalip", "kalip_skoru", "beden_iadesi", "beden_iade_orani"]]
-                 .assign(kalip_skoru=t.kalip_skoru * 100, beden_iade_orani=t.beden_iade_orani * 100),
-                 hide_index=True, width="stretch",
-                 column_config={"ürün": st.column_config.TextColumn(width="large"),
-                                "kalip": "kalıp",
-                                "kalip_skoru": st.column_config.ProgressColumn(
-                                    "'küçük geldi' payı", format="%.0f%%", min_value=0, max_value=100,
-                                    help="beden iadelerinin yüzde kaçı 'küçük geldi'"),
-                                "beden_iadesi": st.column_config.NumberColumn("beden iadesi", format="%d"),
-                                "beden_iade_orani": st.column_config.NumberColumn("beden iade oranı",
-                                                                                  format="%.1f%%")})
-    st.caption("Kalıp etiketi en az 5 beden iadesi olan ürünlere verilir. Gerçek veride zayıf ama doğru yönde bir "
-               "sinyaldir (F2-04A, AUC 0,59); kanıt sayısıyla birlikte okuyun.")
+kalip = ortak.tahmin(veri, "F2-04_kalip")            # yalnızca beden önericinin kalıp düzeltmesi için (F3-04)
 
 # --- Beden önerici
 st.divider()
@@ -90,6 +68,5 @@ with st.container(border=True):
 ortak.karar_kutusu("Karar", [
     f"İadelerin {yuzde(beden_payi, 0)} kadarı beden kaynaklı: beden önericiyi ürün açıklamalarına ve beden "
     "sorularının cevaplarına ekleyin.",
-    "Kalıbı dar/bol çıkan ürünlerin sayfasına 'bir beden büyük/küçük alın' notu yazın.",
     "Beden sorularına hızlı cevap için Müşteri Sesi → Cevap önerici.",
 ])

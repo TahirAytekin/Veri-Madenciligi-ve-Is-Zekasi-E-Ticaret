@@ -17,17 +17,16 @@ from modeller.ortak.degerlendir import CIKTILAR
 __all__ = ["sayi", "tl", "yuzde"]
 
 # Grafik renkleri: doğrulanmış referans palet (dataviz), açık tema adımları. Durum renkleri ayrı ve yalnızca durum için.
-SERI = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
-DURUM_RENK = {"iyi": "#0ca30c", "dikkat": "#fab219", "sorunlu": "#d03b3b"}
-DURUM_ETIKET = {"iyi": "✅ iyi", "dikkat": "⚠️ dikkat", "sorunlu": "⛔ sorunlu"}
-GUVEN_ETIKET = {"yuksek": "🟢 yüksek", "orta": "🟡 orta", "dusuk": "🔴 düşük"}
+SERI = ["#1E40AF", "#D97706", "#0F766E", "#7C3AED", "#BE185D", "#475569", "#0369A1", "#B45309"]
+DURUM_RENK = {"iyi": "#15803D", "dikkat": "#B45309", "sorunlu": "#B91C1C"}
+DURUM_ETIKET = {"iyi": "İyi", "dikkat": "Dikkat", "sorunlu": "Sorunlu"}
+GUVEN_ETIKET = {"yuksek": "Yüksek", "orta": "Orta", "dusuk": "Düşük"}
 ETIKET_ADI = {"zarar": "zarar ediyor", "yuksek_iade": "yüksek iade", "iade_artisi": "iade artıyor",
               "kalip_dar": "kalıbı dar", "kalip_bol": "kalıbı bol", "sikayetli": "şikâyetli",
               "satis_dusuyor": "satış düşüyor", "satis_artiyor": "satış artıyor", "olu_stok": "ölü stok",
               "stok_kritik": "stok kritik", "stok_az": "stok az"}
 GEREKLI_CIKTILAR = {"F2-04_kalip": "python calistir.py --sadece kalip",
-                    "F2-05_stok": "python calistir.py --sadece stok",
-                    "F2-06_urun": "python calistir.py --sadece yorum"}
+                    "F2-05_stok": "python calistir.py --sadece stok"}
 
 
 # ====================================================
@@ -44,7 +43,7 @@ def veri_secici():
     if "veri" not in st.session_state:
         st.session_state.veri = secenekler[0]
     adlar = {"gercek": "Gerçek mağaza", "sahte": "Sahte (demo)"}
-    st.sidebar.radio("Veri", secenekler, key="veri", format_func=adlar.get)
+    st.sidebar.radio("Veri kaynağı", secenekler, key="veri", format_func=adlar.get)
     if st.session_state.veri == "gercek":
         st.sidebar.caption("Gerçek mağaza verisi. Bu ekranı paylaşmayın.")
     u = uretim_bilgisi(st.session_state.veri)
@@ -52,7 +51,7 @@ def veri_secici():
         zaman = pd.Timestamp(u["zaman"]).strftime("%d.%m.%Y %H:%M")
         bit = pd.Timestamp(u["veri_araligi"]["bitis"]).strftime("%d.%m.%Y")
         st.sidebar.caption(f"Son güncelleme: {zaman} · veri {bit} tarihine kadar"
-                           + ("" if u["basarili"] else " · ⚠️ bazı adımlar hata verdi"))
+                           + ("" if u["basarili"] else " · bazı adımlar hata verdi"))
     else:
         st.sidebar.caption("Çıktılar henüz üretilmedi: `python calistir.py`")
     return st.session_state.veri
@@ -213,7 +212,7 @@ def haftalik_rapor(veri, surum=None):
 def rapor_dugmesi(veri, yer=st):
     """Haftalık PDF raporu indirme düğmesi (önbellekli; çıktılar değişince yeniden üretilir)."""
     bit = veri_araligi(veri)[1]
-    yer.download_button("📄 Haftalık raporu indir (PDF)", haftalik_rapor(veri, _surum(veri)),
+    yer.download_button("Haftalık raporu indir (PDF)", haftalik_rapor(veri, _surum(veri)), icon=":material/download:",
                         file_name=f"haftalik_rapor_{veri}_{bit:%Y-%m-%d}.pdf", mime="application/pdf")
 
 
@@ -254,7 +253,7 @@ def etiketler_metni(etiketler):
 def karar_kutusu(baslik, maddeler):
     """Her sayfanın sonundaki karar/aksiyon özeti."""
     with st.container(border=True):
-        st.markdown(f"**🎯 {baslik}**")
+        st.markdown(f"**:material/flag: {baslik}**")
         for madde in maddeler:
             st.markdown(f"- {madde}")
 
