@@ -58,6 +58,56 @@ def test_urun_filtresi_ve_karti(uygulama):
     assert not uygulama.exception
 
 
+def test_urun_segmentleri_liste_ve_karti_birlikte_filtreler():
+    at = AppTest.from_file(str(UYGULAMA), default_timeout=300)
+    at.session_state["veri"] = "sahte"
+    at.run()
+    at.switch_page("sayfalar/urunler.py").run()
+    assert not at.exception
+    tumu = at.dataframe[0].value
+    at.multiselect(key="urun_abc").set_value(["A"])
+    for sinif in ("X", "Z"):
+        at.multiselect(key="urun_xyz").set_value([sinif]).run()
+        assert not at.exception
+        beklenen = tumu[(tumu.ABC == "A") & (tumu.XYZ == sinif)]
+        assert len(beklenen) > 0
+        assert set(at.dataframe[0].value.model_kodu) == set(beklenen.model_kodu)
+        assert len(at.selectbox[-1].options) == len(beklenen)
+        assert any(f"**A{sinif}**" in m.value for m in at.markdown)
+
+    at.multiselect(key="urun_abc").set_value([])
+    at.multiselect(key="urun_xyz").set_value(["Yetersiz geçmiş"]).run()
+    assert not at.exception
+    assert any("12 tam hafta gerekir" in i.value for i in at.info)
+
+
+def test_urun_segmenti_bos_sonuctan_sonra_listeyi_geri_getirir():
+    at = AppTest.from_file(str(UYGULAMA), default_timeout=300)
+    at.session_state["veri"] = "sahte"
+    at.run()
+    at.switch_page("sayfalar/urunler.py").run()
+    assert not at.exception
+    tumu = at.dataframe[0].value
+    # Satış olmayan 12 tam hafta, gözlem sayısının yetersiz olmasından ayrı tutulmalı.
+    at.multiselect(key="urun_xyz").set_value(["Satış yok"]).run()
+    assert not at.exception
+    assert any("teslim edilen satış yok" in i.value for i in at.info)
+    assert (at.dataframe[0].value.XYZ == "Satış yok").all()
+
+    # Demo verisinde C grubunda düzenli satış yapan ürün yok.
+    at.multiselect(key="urun_abc").set_value(["C"])
+    at.multiselect(key="urun_xyz").set_value(["X"]).run()
+    assert not at.exception
+    assert any("Bu filtrelere uyan ürün yok" in i.value for i in at.info)
+    assert not at.dataframe and not any(s.label == "Ürün" for s in at.selectbox)
+
+    at.multiselect(key="urun_abc").set_value([])
+    at.multiselect(key="urun_xyz").set_value([]).run()
+    assert not at.exception
+    assert set(at.dataframe[0].value.model_kodu) == set(tumu.model_kodu)
+    assert len(at.selectbox[-1].options) == len(tumu)
+
+
 def test_filtre_bos_secimde_hepsi():
     import pandas as pd
     s = pd.Series(["a", "b"])
