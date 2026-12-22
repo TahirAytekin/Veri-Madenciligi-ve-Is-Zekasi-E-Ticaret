@@ -110,7 +110,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{ border-color: var(--renk-sini
 
 /* --- Kenar çubuğu */
 [data-testid="stSidebarHeader"] img, [data-testid="stLogo"] {{ height: 2.6rem; }}
-[data-testid="stExpander"] summary [data-testid="stIconMaterial"], [data-testid="stExpander"] summary span[class*="material"] {{
+[data-testid="stExpander"] summary [data-testid="stIconMaterial"] {{
   font-family: "Material Symbols Rounded" !important; }}
 [data-testid="stSidebar"] {{ background: var(--renk-kart); border-right: 1px solid var(--renk-sinir); }}
 [data-testid="stSidebarNavSeparator"] {{ margin: 0.4rem 0; }}
