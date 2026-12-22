@@ -79,13 +79,13 @@ def grafikler(cagrilar):
             fig.update_yaxes(ticksuffix=sonek)
         st.plotly_chart(fig, width="stretch")
         if g.get("not"):
-            st.caption(f"⚠️ {g['not']}")
+            st.caption(f"Not: {g['not']}")
 
 
 def araclar_ozeti(cagrilar):
     with st.expander(f"Kullanılan araçlar ({len(cagrilar)})" if cagrilar else "Araç kullanılmadı"):
         for c in cagrilar:
-            durum = " ⚠️ hata" if c.get("hata") else ""
+            durum = " · hata" if c.get("hata") else ""
             st.markdown(f"**{ARAC_ADI.get(c['ad'], c['ad'])}**{durum} · `{c['ad']}`")
             st.code(json.dumps(c["girdi"], ensure_ascii=False), language="json", wrap_lines=True)
 

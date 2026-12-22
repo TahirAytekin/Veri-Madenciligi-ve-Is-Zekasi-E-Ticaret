@@ -11,21 +11,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))       # proje kök�
 
 import streamlit as st  # noqa: E402
 
-from web import demo, ortak  # noqa: E402
+from web import demo, ortak, stil  # noqa: E402
 
-st.set_page_config(page_title="Satıcı Paneli", page_icon="📊", layout="wide")
+VARLIKLAR = Path(__file__).resolve().parent / "varliklar"
+st.set_page_config(page_title="Satıcı Karar Destek", page_icon=":material/query_stats:", layout="wide")
+stil.uygula(internet=demo.internet_demosu())          # tasarım sistemi: web/stil.py
+st.logo(str(VARLIKLAR / "logo.svg"), icon_image=str(VARLIKLAR / "ikon.svg"), size="large")
 demo.baslat()                       # gerçek veri yoksa (internet demosu): sahte çıktıları hazırlar
 
 SAYFALAR = {
-    "Mağaza": [st.Page("sayfalar/genel_bakis.py", title="Genel Bakış", icon="🏠", default=True),
-               st.Page("sayfalar/aksiyon_plani.py", title="Aksiyon Planı", icon="✅"),
-               st.Page("sayfalar/urunler.py", title="Ürünler", icon="👕")],
-    "Analiz ve araçlar": [st.Page("sayfalar/iade_beden.py", title="İade ve Beden", icon="📏"),
-                          st.Page("sayfalar/talep_stok.py", title="Talep ve Stok", icon="📦"),
-                          st.Page("sayfalar/finans_senaryo.py", title="Finans ve Senaryo", icon="💰"),
-                          st.Page("sayfalar/musteri_sesi.py", title="Müşteri Sesi", icon="💬")],
-    "Asistan": [st.Page("sayfalar/asistan.py", title="Asistan", icon="🤖")],
-    "Şeffaflık": [st.Page("sayfalar/model_dogrulama.py", title="Model Doğrulama", icon="🔬")],
+    "Mağaza": [st.Page("sayfalar/genel_bakis.py", title="Genel Bakış", icon=":material/dashboard:", default=True),
+               st.Page("sayfalar/aksiyon_plani.py", title="Aksiyon Planı", icon=":material/checklist:"),
+               st.Page("sayfalar/urunler.py", title="Ürünler", icon=":material/inventory_2:")],
+    "Analiz ve araçlar": [st.Page("sayfalar/iade_beden.py", title="İade ve Beden", icon=":material/straighten:"),
+                          st.Page("sayfalar/talep_stok.py", title="Talep ve Stok", icon=":material/warehouse:"),
+                          st.Page("sayfalar/finans_senaryo.py", title="Finans ve Senaryo", icon=":material/payments:"),
+                          st.Page("sayfalar/musteri_sesi.py", title="Müşteri Sesi", icon=":material/forum:")],
+    "Asistan": [st.Page("sayfalar/asistan.py", title="Asistan", icon=":material/smart_toy:")],
+    "Şeffaflık": [st.Page("sayfalar/model_dogrulama.py", title="Model Doğrulama", icon=":material/verified:")],
 }
 
 ortak.veri_secici()

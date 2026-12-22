@@ -1,4 +1,8 @@
-"""Müşteri Sesi (F5-08): yorum puanları, şikâyet konuları, şikâyetli ürünler ve müşteri sorusu cevap önerici."""
+"""Müşteri Sesi (F5-08): yorum puanları, düşük puanlı ürünler ve müşteri sorusu cevap önerici.
+
+Yorum bölümü yalnızca puanlardan hesaplanır (model kullanılmaz). Yorum metninden şikâyet çıkarımı (F2-06) gerçek testte
+başarısız olduğu için arayüzde yer almaz. Cevap önericinin beden önerisi gerçekte doğrulandı (F3-04).
+"""
 import streamlit as st
 
 from analiz import metrikler as m
@@ -8,52 +12,45 @@ from web.ortak import sayi, yuzde
 
 veri = st.session_state.veri
 adlar = ortak.urun_adlari(veri)
-KONU_ADI = {"beden_kalip": "beden/kalıp", "kumas_kalite": "kumaş/kalite", "kargo_paket": "kargo/paket",
-            "renk_gorsel": "renk/görsel", "urun_hatasi": "ürün hatası", "fiyat": "fiyat"}
+MIN_YORUM = 3
 
 st.title("Müşteri Sesi")
-st.caption("Şikâyet tespiti hazır Türkçe BERT modeliyle (F2-06; gerçek yorumlarda AUC 0,91), konular kurallarla. "
-           "BERT yorumun puanından çok metnindeki şikâyeti yakalar: 5 yıldızlı yorumda bile şikâyet olabilir.")
+st.caption("Ürün yorumlarının puanları ve müşteri sorularına cevap önerisi. Yorum metni analizi bu sürümde yok; "
+           "puanlar olduğu gibi gösterilir.")
 ortak.eksik_uyarisi(veri)
 
-y = ortak.tahmin(veri, "F2-06")
-if y is None:
-    st.info("Yorum analizi yok: `python calistir.py --sadece yorum`")
+t = m.tablolar(veri)
+y = t["urun_yorumlari"]
+if y.empty:
+    st.info("Bu veri setinde ürün yorumu yok.")
 else:
     k = st.columns(4)
     k[0].metric("Yorum", sayi(len(y)))
     k[1].metric("Ortalama puan", f"{y.puan.mean():.2f}".replace(".", ","))
-    k[2].metric("Şikâyet içeren yorum", yuzde(y.sikayet_iceriyor.mean(), 0))
-    k[3].metric("4–5 yıldızlı ama şikâyetli", yuzde(y[y.puan >= 4].sikayet_iceriyor.mean(), 0))
+    k[2].metric("1–2 puanlı yorum", yuzde((y.puan <= 2).mean(), 0))
+    k[3].metric("5 puanlı yorum", yuzde((y.puan == 5).mean(), 0))
 
+    p = y.puan.value_counts().sort_index()
     sol, sag = st.columns(2)
     with sol:
-        p = y.groupby("puan").agg(yorum=("puan", "size"), sikayet=("sikayet_iceriyor", "mean"))
-        fig = ortak.cubuk([f"{int(i)}★" for i in p.index], p.yorum, "Puan dağılımı", metin=p.yorum,
-                          hover="%{x}: %{y} yorum<extra></extra>")
-        st.plotly_chart(fig, width="stretch")
-        st.caption("Şikâyetli yorum payı: " + " · ".join(f"{int(i)}★ {yuzde(v, 0)}" for i, v in p.sikayet.items()))
+        st.plotly_chart(ortak.cubuk([f"{int(i)} puan" for i in p.index], p.values, "Puan dağılımı", metin=p.values,
+                                    hover="%{x}: %{y} yorum<extra></extra>"), width="stretch")
     with sag:
-        konu = (y[y.sikayet_iceriyor].konular.dropna().str.split(",").explode().map(lambda x: KONU_ADI.get(x, x))
-                .value_counts())
-        st.plotly_chart(ortak.cubuk(konu.index, konu.values, "Şikâyet konuları", yatay=True, metin=konu.values,
-                                    renk=ortak.SERI[1], hover="%{y}: %{x} yorum<extra></extra>"), width="stretch")
-
-    u = ortak.tahmin(veri, "F2-06_urun")
-    if u is not None:
-        st.subheader("Şikâyetli ürünler")
-        u = u[u.yorum >= 3].assign(ürün=u.model_kodu.map(adlar),
-                                   en_sik_sikayet=u.en_sik_sikayet.map(lambda x: KONU_ADI.get(x, x)))
-        u = u.sort_values(["sikayetli_yorum_payi", "yorum"], ascending=False)
-        st.dataframe(u[["ürün", "yorum", "ortalama_puan", "sikayetli_yorum_payi", "en_sik_sikayet"]]
-                     .assign(sikayetli_yorum_payi=u.sikayetli_yorum_payi * 100),
-                     hide_index=True, width="stretch",
-                     column_config={"ürün": st.column_config.TextColumn(width="large"),
-                                    "ortalama_puan": st.column_config.NumberColumn("puan", format="%.1f"),
-                                    "sikayetli_yorum_payi": st.column_config.ProgressColumn(
-                                        "şikâyetli yorum", format="%.0f%%", min_value=0, max_value=100),
-                                    "en_sik_sikayet": "en sık şikâyet"})
-        st.caption("En az 3 yorumu olan ürünler.")
+        urun = t["urunler"].dropna(subset=["icerik_id", "model_kodu"]).drop_duplicates("icerik_id")
+        u = (y.merge(urun[["icerik_id", "model_kodu"]], on="icerik_id").groupby("model_kodu")
+             .agg(yorum=("puan", "size"), ortalama_puan=("puan", "mean"), dusuk=("puan", lambda s: (s <= 2).mean())))
+        u = u[u.yorum >= MIN_YORUM].sort_values(["ortalama_puan", "yorum"], ascending=[True, False]).head(10)
+        st.subheader("Düşük puanlı ürünler")
+        if u.empty:
+            st.caption(f"En az {MIN_YORUM} yorumu olan ürün yok.")
+        else:
+            st.dataframe(u.assign(ürün=u.index.map(adlar), dusuk=u.dusuk * 100)
+                         [["ürün", "yorum", "ortalama_puan", "dusuk"]], hide_index=True, width="stretch",
+                         column_config={"ürün": st.column_config.TextColumn(width="large"),
+                                        "ortalama_puan": st.column_config.NumberColumn("puan", format="%.1f"),
+                                        "dusuk": st.column_config.ProgressColumn(
+                                            "1–2 puanlı yorum", format="%.0f%%", min_value=0, max_value=100)})
+            st.caption(f"En az {MIN_YORUM} yorumu olan ürünler, ortalama puanı en düşük olandan başlayarak.")
 
 # --- Cevap önerici
 st.divider()
@@ -62,7 +59,7 @@ st.caption("Beden, kalıp ve stok bilgisi kodla hesaplanır (F3-04: önerilen be
            "tam, %94–96 ±1 beden aynı); Claude yalnızca metni mağazanın üslubunda yazar. Yanlış bedenli taslak "
            "otomatik olarak şablona döner. Taslağı göndermeden önce okuyun.")
 anahtar = bool(env_degeri("ANTHROPIC_API_KEY")) and not demo.internet_demosu()
-sorular = m.tablolar(veri)["sorular"].dropna(subset=["model_kodu"]).sort_values("soru_tarihi", ascending=False)
+sorular = t["sorular"].dropna(subset=["model_kodu"]).sort_values("soru_tarihi", ascending=False)
 
 
 def ornegi_al():
@@ -87,7 +84,7 @@ llm = st.toggle("Claude ile yaz (Haiku 5.5, ≈ 0,02 sent)", value=anahtar, disa
 if veri == "gercek" and llm:
     st.caption("Soru metni, ürün bilgisi ve mağazanın 3 örnek cevabı Anthropic API'ye gönderilir (müşteri kimliği "
                "gönderilmez).")
-if st.button("Taslak oluştur", type="primary", disabled=not soru.strip()):
+if st.button("Taslak oluştur", type="primary", disabled=not soru.strip(), icon=":material/edit_note:"):
     from tavsiye.cevap_oner import cevap_oner
     with st.spinner("Taslak hazırlanıyor…"):
         r = cevap_oner(soru, kod, veri, llm=llm)
@@ -98,7 +95,7 @@ if st.button("Taslak oluştur", type="primary", disabled=not soru.strip()):
         kaynak = {"llm": "Claude", "sablon": "şablon", "sablon_llm_reddedildi": "şablon (LLM taslağı güvenlik "
                   "kontrolünden geçmedi)"}.get(r["kaynak"], r["kaynak"])
         st.caption(f"Kaynak: {kaynak}" + (f" · maliyet ${r['maliyet_usd']:.4f}" if r["maliyet_usd"] else "")
-                   + (" · ⚠️ Bilgiler soruyu tam cevaplamaya yetmeyebilir; göndermeden önce tamamlayın."
+                   + (" · Bilgiler soruyu tam cevaplamaya yetmeyebilir; göndermeden önce tamamlayın."
                       if r["emin_degil"] else ""))
     with st.expander("Kodla hesaplanan bilgiler"):
         st.markdown(f"- Konu: **{b['konu']}** · boy: {b['boy'] or '—'} · kilo: {b['kilo'] or '—'}\n"
@@ -108,7 +105,7 @@ if st.button("Taslak oluştur", type="primary", disabled=not soru.strip()):
                     + (f"\n- Eksik: {', '.join(b['eksik'])}" if b["eksik"] else ""))
 
 ortak.karar_kutusu("Karar", [
-    "Şikâyetli ürünlerde en sık konuya göre davranın: beden/kalıp → beden tablosu; kumaş/kalite → tedarikçi; "
-    "renk/görsel → fotoğraf.",
+    "Düşük puanlı ürünlerin yorumlarını Trendyol panelinden okuyup beden tablosu, kumaş ya da fotoğraf düzeltmesine "
+    "karar verin.",
     "Beden sorularını cevap önericiyle hızlı cevaplayın; cevap süresi müşteri hizmeti puanını etkiler.",
 ])

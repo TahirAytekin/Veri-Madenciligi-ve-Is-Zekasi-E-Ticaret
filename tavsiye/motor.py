@@ -20,7 +20,7 @@ import traceback
 from analiz import metrikler as m
 from hazirlama.ortak import VERI
 from modeller.ortak.degerlendir import CIKTILAR
-from tavsiye.kurallar import ESIK, KURALLAR, VARSAYIM, Baglam
+from tavsiye.kurallar import ESIK, KULLANILMAYAN_KURALLAR, KURALLAR, VARSAYIM, Baglam
 from tavsiye.sema import GUVEN_PUANI, ONEM_SIRASI
 
 PLAN_TL, PLAN_DIGER = 7, 3
@@ -31,6 +31,8 @@ def tavsiyeler(veri="sahte"):
     b = Baglam(veri)
     sonuc, hatalar = [], []
     for kural in KURALLAR:
+        if kural.__name__ in KULLANILMAYAN_KURALLAR:
+            continue
         try:
             sonuc.extend(kural(b))
         except Exception as e:                       # noqa: BLE001 — kural hatası raporlanır, motor durmaz

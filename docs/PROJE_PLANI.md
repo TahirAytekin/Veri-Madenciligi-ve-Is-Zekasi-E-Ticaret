@@ -250,6 +250,7 @@ Her sayfa **bir karar veya aksiyonla biter**. Sayılar kod içine yazılmaz, `an
 | F5-11 | **Müşteriler** | segmentler, coğrafya, segment başına aksiyon | P2 | F2-09 | — | ⛔ kapsam dışı (26.10: gerçek müşterilerin %97'si tek seferlik, geçmiş 99 gün; bkz. DURUM) |
 | F5-12 | Demo yayını (yalnızca sahte veriyle, Streamlit Community Cloud) | — | P2 | F5-02…F5-10 | Tahir | 🟨 (kod hazır; yayın depo sahibinde, [DEMO.md](DEMO.md)) |
 | F5-13 | **Sipariş listesi indirme** (Talep ve Stok): önerilen siparişi olan ürünler, önce tükenecek olan başta, tedarikçiye gönderilecek CSV | tükenme tablosu + indirme düğmesi | P2 | F5-06 | Deha | ✅ |
+| F5-14 | **Arayüz tasarımı**: ui-ux-pro-max tasarım sistemi, tema, Material ikonlar; gerçekte doğrulanmayan modeller arayüzden çıkarıldı | stil.py, tema, sayfa sadeleştirme | P2 | F5-10 | Tahir | ✅ |
 
 ### F6 — Bütünleştirme ve teslim (Gün 13–14)
 

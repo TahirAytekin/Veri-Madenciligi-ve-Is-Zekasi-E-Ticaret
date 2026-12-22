@@ -475,6 +475,11 @@ def kayip_musteri(b):
         "orta", None, "Etkisi TL ile ölçülmedi.")]
 
 
+# Gerçek testte geçemeyen kararlara (F2-12) ya da ölçülemeyen bir varsayıma (fiyat esnekliği, F2-10) dayanan kurallar
+# tavsiye motorunda çalıştırılmaz; fonksiyonlar karşılaştırma ve testler için durur. Kalıp bilgisi yalnızca beden
+# önericide (F2-04C ✓, F3-04 ✓) kullanılır.
+KULLANILMAYAN_KURALLAR = {"kalip_uyarisi", "sikayetli_urun", "marji_yiyen_indirim", "kampanya_firsati"}
+
 KURALLAR = [stok_tukenme, kalip_uyarisi, beden_onerici, yuksek_iade_riski, zarar_eden_urun, iade_artisi,
             sikayetli_urun, marji_yiyen_indirim, kampanya_firsati, geciken_cevap, kargo_desisi, capraz_satis,
             sezon_hazirligi, kayip_musteri]

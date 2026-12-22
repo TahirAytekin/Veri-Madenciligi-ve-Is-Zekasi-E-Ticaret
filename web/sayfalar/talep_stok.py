@@ -23,7 +23,7 @@ def haftalik(veri):
 
 st.title("Talep ve Stok")
 st.caption("Satış = teslim edilen adet (cari hesap 'Satış' kayıtları), tam haftalar. Satış hızı geçen haftanın "
-           "satışıdır (gerçek testte haftalık talep modelinden daha isabetli; bkz. Model Doğrulama, F2-05).")
+           "satışıdır; o hafta satış yoksa son 4 haftanın ortalaması kullanılır.")
 ortak.eksik_uyarisi(veri)
 
 stok = ortak.tahmin(veri, "F2-05_stok")
@@ -44,23 +44,20 @@ st.subheader("Stok tükenme tablosu")
 t = gercek.assign(siparis=[math.ceil(max(h * (tedarik + hedef) - s, 0)) for h, s in zip(gercek.haftalik_hiz,
                                                                                           gercek.stok)])
 t = t.sort_values("stok_hafta")
-st.dataframe(t[["ürün", "kategori", "stok", "haftalik_hiz", "stok_hafta", "tukenme_tarihi", "siparis",
-                "tahmin_model"]], hide_index=True, width="stretch",
+st.dataframe(t[["ürün", "kategori", "stok", "haftalik_hiz", "stok_hafta", "tukenme_tarihi", "siparis"]],
+             hide_index=True, width="stretch",
              column_config={"ürün": st.column_config.TextColumn(width="large"),
                             "haftalik_hiz": st.column_config.NumberColumn("haftalık satış hızı", format="%.1f"),
                             "stok_hafta": st.column_config.NumberColumn("stok kaç hafta yeter", format="%.1f"),
                             "tukenme_tarihi": "tahmini tükenme",
                             "siparis": st.column_config.NumberColumn("önerilen sipariş", format="%d",
-                                                                     help="hız × (tedarik + hedef) − stok"),
-                            "tahmin_model": st.column_config.NumberColumn(
-                                "model tahmini (gelecek hafta)", format="%.1f",
-                                help="F2-05; gerçek testte referansı geçemedi, yalnızca karşılaştırma için")})
+                                                                     help="hız × (tedarik + hedef) − stok")})
 st.caption(f"{len(stok) - len(gercek)} üründe stok temsili (varyant stoğu ≥ 900, satıcının yazdığı sembolik sayı); "
            "bunlarda süre hesaplanmaz ve tabloda yoktur.")
 liste = ortak.siparis_listesi(t)
 bit = ortak.veri_araligi(veri)[1]
-st.download_button(f"📥 Sipariş listesini indir (.csv, {len(liste)} ürün)",
-                   liste.to_csv(index=False).encode("utf-8-sig"),
+st.download_button(f"Sipariş listesini indir (.csv, {len(liste)} ürün)", liste.to_csv(index=False).encode("utf-8-sig"),
+                   icon=":material/download:",
                    file_name=f"siparis_listesi_{veri}_{bit:%Y-%m-%d}_tedarik{tedarik}_hedef{hedef}.csv",
                    mime="text/csv", disabled=liste.empty,
                    help="Yalnızca önerilen siparişi olan ürünler, önce tükenecek olan başta; tedarikçiye "

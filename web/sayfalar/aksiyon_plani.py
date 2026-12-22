@@ -101,8 +101,8 @@ if not olcumler:
     st.info("Henüz 'yapıldı' işaretlenen tavsiye yok. İşaretlediğinizde uygulama tarihi kaydedilir; 4 hafta sonra "
             "(iade oranında 6 hafta + 21 gün iade süresi) etkisi burada ölçülür.")
 else:
-    DURUM = {"olumlu": "✅ olumlu", "olumsuz": "⛔ olumsuz", "belirsiz": "〰️ gürültü içinde", "bekliyor": "⏳ bekliyor",
-             "yetersiz_veri": "❔ yetersiz veri"}
+    DURUM = {"olumlu": "Olumlu", "olumsuz": "Olumsuz", "belirsiz": "Gürültü içinde", "bekliyor": "Bekliyor",
+             "yetersiz_veri": "Yetersiz veri"}
 
     def _fark(s, alan):
         x = s[alan]
