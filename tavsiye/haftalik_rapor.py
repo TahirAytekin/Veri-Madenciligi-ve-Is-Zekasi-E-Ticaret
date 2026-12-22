@@ -71,8 +71,6 @@ def icerik(veri):
     kartlar, _ = urun_karti.kartlar(veri, liste)
     stok = sorted([k for k in kartlar.values() if "stok_kritik" in k["etiketler"] or "stok_az" in k["etiketler"]],
                   key=lambda k: k["stok"].get("stok_hafta") or 0)
-    sikayet = sorted([k for k in kartlar.values() if "sikayetli" in k["etiketler"]],
-                     key=lambda k: -(k["musteri_sesi"].get("sikayetli_yorum_payi") or 0))
     h = m.hesapla("ciro_net", veri, kirilim="hafta")
     h.index = pd.to_datetime(h.index)
     h = h[h.index + pd.Timedelta(days=6) <= bit].tail(12)
@@ -83,7 +81,7 @@ def icerik(veri):
         "puan_30": m.hesapla("ortalama_puan", veri, bit - pd.Timedelta(days=29), bit),
         "saglik": r["saglik_skoru"]["skor"],
         "uyarilar": [i for i in r["icgoruler"] if i["yon"] == "olumsuz"][:5],
-        "plan": plan, "stok": stok[:5], "sikayet": sikayet[:3], "haftalik_satis": h,
+        "plan": plan, "stok": stok[:5], "haftalik_satis": h,
         "dogrulanan": [s["ad"] for s in dogrulama if s["karar"] == "basarili"],
     }
 
@@ -202,14 +200,6 @@ def pdf_uret(veri, c=None):
             s = k["stok"]
             pdf.paragraf(f"{k['ad']}: {sayi(s['stok'])} adet, haftada {sayi(s['haftalik_hiz'], 1)} satış → "
                          f"{sayi(s['stok_hafta'], 1)} hafta (≈ {pd.Timestamp(s['tukenme_tarihi']):%d.%m.%Y})", 8.5)
-    if c["sikayet"]:
-        pdf.set_font("DejaVu", "B", 9.5)
-        pdf.cell(0, 7, "Şikâyeti en çok olan ürünler", new_x="LMARGIN", new_y="NEXT")
-        for k in c["sikayet"]:
-            ms = k["musteri_sesi"]
-            konu = KONU_ADI.get(ms.get("en_sik_sikayet"), ms.get("en_sik_sikayet") or "")
-            pdf.paragraf(f"{k['ad']}: {ms['yorum']} yorum, şikâyetli {yuzde(ms['sikayetli_yorum_payi'], 0)}"
-                         + (f", en sık: {konu}" if konu else ""), 8.5)
 
     # --- 4) Nasıl okunur
     pdf.baslik("4. Bu rapordaki sayılar nasıl okunur")

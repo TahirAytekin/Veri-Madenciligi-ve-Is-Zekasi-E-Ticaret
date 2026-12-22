@@ -44,11 +44,21 @@ st.subheader("Stok tükenme tablosu")
 t = gercek.assign(siparis=[math.ceil(max(h * (tedarik + hedef) - s, 0)) for h, s in zip(gercek.haftalik_hiz,
                                                                                           gercek.stok)])
 t = t.sort_values("stok_hafta")
-st.dataframe(t[["ürün", "kategori", "stok", "haftalik_hiz", "stok_hafta", "tukenme_tarihi", "siparis"]],
+# Bir yıldan uzun süre yetecek stokta tarih anlamsızdır; durum sütunu önceliği gösterir
+t["durum"] = ["Stokta yok" if s == 0 else "Acil" if h < tedarik else "Yakında" if h < tedarik + hedef else "Yeterli"
+              for h, s in zip(t.stok_hafta, t.stok)]
+t["tukenme_tarihi"] = [d if h <= 52 else "1 yıldan uzun" for d, h in zip(t.tukenme_tarihi.astype(str), t.stok_hafta)]
+t["stok_hafta"] = t.stok_hafta.clip(upper=52)
+st.dataframe(t[["durum", "ürün", "kategori", "stok", "haftalik_hiz", "stok_hafta", "tukenme_tarihi", "siparis"]],
              hide_index=True, width="stretch",
-             column_config={"ürün": st.column_config.TextColumn(width="large"),
+             column_config={"durum": st.column_config.TextColumn("durum", width="small",
+                                                                 help="Acil: tedarik süresinden önce biter"),
+                            "ürün": st.column_config.TextColumn(width="medium"),
+                            "kategori": st.column_config.TextColumn(width="small"),
+                            "stok": st.column_config.NumberColumn(width="small"),
                             "haftalik_hiz": st.column_config.NumberColumn("haftalık satış hızı", format="%.1f"),
-                            "stok_hafta": st.column_config.NumberColumn("stok kaç hafta yeter", format="%.1f"),
+                            "stok_hafta": st.column_config.NumberColumn("stok kaç hafta yeter", format="%.1f",
+                                                                      help="52 hafta üst sınır"),
                             "tukenme_tarihi": "tahmini tükenme",
                             "siparis": st.column_config.NumberColumn("önerilen sipariş", format="%d",
                                                                      help="hız × (tedarik + hedef) − stok")})

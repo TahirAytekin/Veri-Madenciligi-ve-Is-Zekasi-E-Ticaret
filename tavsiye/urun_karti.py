@@ -78,19 +78,14 @@ def _tablo(b, ad, anahtar="model_kodu"):
 
 def _etiketler(kart, magaza_iade, iade_artisi):
     e = []
-    k, i, st, ms = kart["karlilik"], kart["iade"], kart["stok"], kart["musteri_sesi"]
+    k, i, st = kart["karlilik"], kart["iade"], kart["stok"]
     if k.get("katki_payi_90") is not None and k["katki_payi_90"] < 0 and kart["satis"]["adet_90"] >= ESIK["zarar_adet"]:
         e.append("zarar")
     if i.get("oran") is not None and i["oran"] >= magaza_iade * ESIK["iade_kat"]:
         e.append("yuksek_iade")
     if kart["model_kodu"] in iade_artisi:
         e.append("iade_artisi")
-    if kart["kalip"].get("etiket") in ("dar", "bol"):
-        e.append(f"kalip_{kart['kalip']['etiket']}")
-    if ms.get("yorum", 0) >= ESIK["min_yorum"] and (
-            (ms.get("sikayetli_yorum_payi") or 0) >= ESIK["sikayet_payi"]
-            or (ms.get("ortalama_puan") or 5) < ESIK["dusuk_puan"]):
-        e.append("sikayetli")
+    # Kalıp (F2-04A) ve şikâyet (F2-06) etiketleri gerçek testte doğrulanmadığı için üretilmez
     s = kart["satis"]
     if s["adet_onceki_30"] >= ETIKET_ESIK["trend_min_adet"] and s["ciro_degisimi"] is not None:
         if s["ciro_degisimi"] <= ETIKET_ESIK["trend_dusus"]:

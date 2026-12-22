@@ -54,10 +54,12 @@ with sol:
     st.markdown(f"<div style='font-size:3.2rem;font-weight:700;line-height:1'>{skor['skor']:.0f}"
                 "<span style='font-size:1.2rem;font-weight:400'> / 100</span></div>", unsafe_allow_html=True)
     b = pd.DataFrame([x for x in skor["bilesenler"] if x["puan"] is not None])
-    st.plotly_chart(ortak.cubuk(b.baslik, b.puan.round(0), yatay=True, metin=b.puan.round(0),
+    renkler = [ortak.DURUM_RENK["sorunlu" if p < 40 else "dikkat" if p < 70 else "iyi"] for p in b.puan]
+    st.plotly_chart(ortak.cubuk(b.baslik, b.puan.round(0), yatay=True, metin=b.puan.round(0), renk=renkler,
                                 hover="%{y}: %{x:.0f}/100<extra></extra>", yukseklik=260)
                     .update_xaxes(range=[0, 110], visible=False), width="stretch")
-    st.caption("Bileşenlerin ortalaması; her bileşen kötü–iyi eşikleri arasında 0–100'e ölçeklenir.")
+    st.caption("Bileşenlerin ortalaması; her bileşen kötü–iyi eşikleri arasında 0–100'e ölçeklenir. "
+               "Yeşil 70 ve üstü, turuncu 40–70, kırmızı 40 altı.")
 
 # --- Haftalık net satış
 with sag:

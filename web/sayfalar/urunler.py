@@ -76,7 +76,8 @@ for durum in ("iyi", "dikkat", "sorunlu"):
 if len(p):
     fig.add_hline(y=p.katki_marji.median() * 100, line=dict(dash="dot", width=1, color="gray"))
     fig.add_vline(x=p.ciro_90.median(), line=dict(dash="dot", width=1, color="gray"))
-fig.update_xaxes(type="log", title="net satış, son 90 gün (TL, log)")
+fig.update_xaxes(type="log", title="net satış, son 90 gün (TL, log)", tickvals=[100, 1000, 10000, 100000],
+                 ticktext=["100", "1.000", "10.000", "100.000"])
 fig.update_yaxes(title="katkı marjı (%)", ticksuffix="%")
 st.plotly_chart(ortak.tema(fig, 420), width="stretch")
 st.caption("Kesikli çizgiler medyanlar. Sağ üst: çok satan ve kârlı (koru, stok ayır) · sağ alt: çok satan ama marjı "
@@ -110,7 +111,9 @@ st.dataframe(
     s.assign(durum=s.durum.map(ortak.DURUM_ETIKET), katki_marji=s.katki_marji * 100, iade=s.iade * 100,
              ciro_degisimi=s.ciro_degisimi * 100).drop(columns=["_sira"]),
     hide_index=True, width="stretch",
-    column_config={"model_kodu": None, "ürün": st.column_config.TextColumn(width="large"),
+    column_config={"model_kodu": None, "ürün": st.column_config.TextColumn(width="medium"),
+                   "kategori": st.column_config.TextColumn(width="small"),
+                   "etiketler": st.column_config.TextColumn(width="medium"),
                    "adet_90": st.column_config.NumberColumn("adet (90 g)", format="%d"),
                    "ciro_90": st.column_config.NumberColumn("net satış (90 g)", format="%,.0f TL"),
                    "ciro_degisimi": st.column_config.NumberColumn("satış değişimi", format="%+.0f%%",
