@@ -2,7 +2,7 @@
 
 Projeye dönen ya da yeni katılan herkesin ilk okuyacağı sayfa. **Her devirde ve her PR birleştirmesinde güncellenir.**
 
-**Son güncelleme:** 2026-10-26 · **Güncelleyen:** Tahir
+**Son güncelleme:** 2026-12-16 · **Güncelleyen:** Deha (F6-04)
 **Takvim:** 14 gün, Gün 1 = 26.10.2026 Pzt, teslim = 08.11.2026 Paz ([plan §4](PROJE_PLANI.md#4-takvim-14-gün))
 **Bugün:** Gün 1 (26.10) · **Güncel faz:** F2 tamamlandı (P1) → F3 — Tavsiye motoru
 **Depo:** https://github.com/TahirAytekin/Veri-Madenciligi-ve-Is-Zekasi-E-Ticaret
@@ -45,6 +45,7 @@ Projeye dönen ya da yeni katılan herkesin ilk okuyacağı sayfa. **Her devirde
 - **Asistanın grafik çizmesi (F4-07 ✅):** yeni araç `grafik_ciz` (metrik veya salt okunur SQL → çizgi/çubuk); grafik panelde çizilir, modele yalnızca özet gider; yarım kalan son hafta/ay için uyarı (model bunu cevapta söylüyor). Gerçek denemede soru başına 0,04–0,12 sent. Araç strict değil: API'nin strict şemalarda toplam 24 isteğe bağlı alan sınırı var (yeni test bu sınırı denetliyor). F4-05 değerlendirmesi Haiku ile yeniden çalıştırıldı: değişiklik yok (%96,9, kaynak %100), grafik istenmeyen soruda grafik çizilmedi.
 - **İnternet demosu (F5-12, kod hazır; [DEMO.md](DEMO.md)):** yalnızca sahte veri, hafif paketler (`web/requirements.txt`, PyTorch/transformers yok), `DEMO=1` ile asistan ve Claude kapalı; ilk açılışta çıktılar üretilir (~30 sn), yorum analizi sahte sonuçları depoda (`web/demo_ciktilar/`). Temiz ortamda: 9 sayfa hatasız, en yüksek bellek 333 MB. CI'da yeni "İnternet demosu" işi. **Yayına alma Tahir'de** (Streamlit Community Cloud, adımlar DEMO.md).
 - **Sepet analizi (F2-11) kapsam dışı:** gerçek 3.138 siparişin yalnızca 107'sinde (%3,4) birden fazla farklı ürün var; en az 5 kez birlikte alınan tek bir ürün çifti var (10 kez, lift 2,6) ve zaten çapraz satış tavsiyesinde. Kategori düzeyinde de birliktelik yok (en sık çiftlerde lift 0,1–0,4: rastlantıdan daha az birlikte alınıyor).
+- **Kullanım kılavuzu (F6-04, 🟦 incelemede):** [KULLANIM.md](KULLANIM.md): kurulum (sahte/gerçek, `.env` alanları), 9 sayfanın kullanımı, haftalık akış, güncelleme komutları, sayıları okuma notları, sorun giderme. README'ye bağlandı; `git clone` satırı gerçek depo adresiyle düzeltildi.
 - **Sıradaki adım:** demoyu yayına al (Tahir) → 9. final rapor, sunum, kullanım kılavuzu (F6-02…F6-04). Ekip K-14'ü onaylamalı.
 
 ## Aktif görevler
@@ -53,7 +54,7 @@ Görev üstlenen kişi bir satır ekler, bırakınca siler.
 
 | görev | kim | dal | başladı | son durum (tek cümle) |
 |---|---|---|---|---|
-| — | | | | |
+| F6-04 | Deha | `gorev/F6-04-kullanim-kilavuzu` | 16.12 | `docs/KULLANIM.md` yazıldı, README bağlandı; PR incelemede |
 
 ## Gün 1–3 için sıradaki görevler
 1. ~~F0-01: GitHub'a push, collaborator'lar~~ ✅
