@@ -199,6 +199,7 @@ Her model için: aktarılabilir özellikler, gerçek veride baseline karşılaş
 | F2-10 | **İndirim etkisi:** esneklik sahtede (doğru cevapla) doğrulanır, gerçek kupon dönemlerinde tahmin edilen ve gerçekleşen artış karşılaştırılır | P2 | F2-01 | katsayılar + kart | Tahir | ✅ (ölçülemedi: veri yetersiz + ters nedensellik; 1,5 varsayımı kalır) |
 | F2-11 | **Birlikte alım ve portföy:** gerçek sepetlerde birliktelik kuralları; ürün portföy kümeleri (yıldız / sorunlu / ölü stok) | P2 | F1-02 | kurallar + skorlar | — | ⛔ kapsam dışı (26.10: gerçek siparişlerin %3,4'ünde birden fazla ürün; ≥5 kez görülen tek ürün çifti var ve çapraz satış kuralında; kategori çiftlerinde lift 0,1–0,4) |
 | F2-12 | **Doğrulama raporu:** tüm modeller için tek tablo. Sahtede doğru cevap kontrolü, gerçekte model vs baseline, sınırlar. Web'deki "Model Doğrulama" sayfasının içeriği | P1 | F2-02…F2-06 | `docs/rapor/02_dogrulama.md` + `ciktilar/<veri>/dogrulama.json` | Tahir | ✅ |
+| F2-13 | Ürünlerin gelir payı (ABC) ve haftalık satış düzeni (XYZ) | P2 | F3-05, F2-05 | `analiz/abc_xyz.py` ve [Ürünler ekranı](modeller/F2-13.md) | Selim | ✅ |
 
 ### F3 — Tavsiye ve karar destek motoru (Gün 8–9)
 
@@ -209,6 +210,8 @@ Her model için: aktarılabilir özellikler, gerçek veride baseline karşılaş
 | F3-03 | Önceliklendirme (beklenen etki × güven) ve **haftalık aksiyon planı**: ilk 10 aksiyon, toplam beklenen kazanç | P1 | F3-02 | `ciktilar/<veri>/tavsiyeler.json`, `aksiyon_plani.json` | Tahir | ✅ |
 | F3-04 | **Müşteri sorusu cevap önerici:** soru metni → konu, boy/kilo çıkarımı → `beden_oner()` + kalıp eğilimi + ürün bilgisi → satıcının mağaza üslubunda cevap taslağı (LLM ile) | P1 | F2-04, F0-03 | `tavsiye/cevap_oner.py` | Tahir | ✅ |
 | F3-05 | **Ürün sağlık kartı:** ürün başına satış, trend, iade riski, kalıp, duygu, katkı payı, ilgili tavsiyeler | P1 | F2-02, F2-04, F2-06 | `tavsiye/urun_karti.py` | Tahir | ✅ |
+| F3-06 | **Tavsiye etki takibi:** "yapıldı" işaretlenen tavsiyenin izlediği metrik uygulamadan önce/sonra; ürün tavsiyelerinde fark içinde fark (kontrol: mağazanın geri kalanı), plasebo gürültü bandı, beklenen vs gerçekleşen TL/ay | P2 | F3-03, F5-03 | `tavsiye/etki_takibi.py`, Aksiyon Planı | Deha | ✅ |
+| F3-07 | **Stok ve iade uyarıları:** stok tükenme ve iade artışı kuralları ayrı listelenir, yeni çıkanlar işaretli (e-posta yok) | P2 | F3-03, F6-01 | `tavsiye/uyari.py`, Genel Bakış | Yakup | ✅ |
 
 ### F4 — RAG asistanı (Gün 8–12)
 
@@ -242,6 +245,7 @@ Her sayfa **bir karar veya aksiyonla biter**. Sayılar kod içine yazılmaz, `an
 | F5-10 | **Model Doğrulama** | sahte → gerçek sonuç tablosu, modellerin sınırları (şeffaflık) | P1 | F2-12 | Tahir | ✅ |
 | F5-11 | **Müşteriler** | segmentler, coğrafya, segment başına aksiyon | P2 | F2-09 | — | ⛔ kapsam dışı (26.10: gerçek müşterilerin %97'si tek seferlik, geçmiş 99 gün; bkz. DURUM) |
 | F5-12 | Demo yayını (yalnızca sahte veriyle, Streamlit Community Cloud) | — | P2 | F5-02…F5-10 | Tahir | 🟨 (kod hazır; yayın depo sahibinde, [DEMO.md](DEMO.md)) |
+| F5-13 | **Sipariş listesi indirme** (Talep ve Stok): önerilen siparişi olan ürünler, önce tükenecek olan başta, tedarikçiye gönderilecek CSV | tükenme tablosu + indirme düğmesi | P2 | F5-06 | Deha | ✅ |
 
 ### F6 — Bütünleştirme ve teslim (Gün 13–14)
 
@@ -249,8 +253,8 @@ Her sayfa **bir karar veya aksiyonla biter**. Sayılar kod içine yazılmaz, `an
 |---|---|---|---|---|---|---|
 | F6-01 | Uçtan uca komut: analiz → modeller → tavsiyeler → asistan indeksi (`python calistir.py --veri sahte\|gercek`) | P1 | F1–F4 | `calistir.py` | Tahir | ✅ |
 | F6-02 | Gerçek veriyle son çalıştırma, doğrulama raporunun son hali, hata düzeltme | P1 | F6-01 | güncel `02_dogrulama.md` | Tahir | ⬜ |
-| F6-03 | Final rapor, sunum ve demo videosu | P1 | F6-02 | `docs/rapor/`, sunum | herkes | ⬜ |
-| F6-04 | README ve kullanım kılavuzu güncellemesi | P2 | F6-01 | `docs/KULLANIM.md` | — | ⬜ |
+| F6-03 | Final rapor, sunum ve demo videosu | P1 | F6-02 | `docs/rapor/`, sunum | herkes | 🟨 |
+| F6-04 | README ve kullanım kılavuzu güncellemesi | P2 | F6-01 | `docs/KULLANIM.md` | Deha | ✅ |
 | F6-05 | **Haftalık PDF rapor:** son 7 gün göstergeleri, 12 haftalık satış, aksiyon planı, dikkat edilecekler, okuma notu; panelden indirme ve üretim hattı adımı | P2 | F3-03, F6-01 | `tavsiye/haftalik_rapor.py` | Tahir | ✅ |
 
 ---

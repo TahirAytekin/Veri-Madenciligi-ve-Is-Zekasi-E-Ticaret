@@ -199,8 +199,9 @@ def stok_tablosu(veri, model):
     d = d.join(u, on="model_kodu")
     d["stok_hafta"] = (d.stok / np.maximum(d.haftalik_hiz, 0.01)).where(~d.temsili_stok.fillna(False))
     d["tukenme_tarihi"] = (d.hafta + pd.to_timedelta(d.stok_hafta.clip(upper=520) * 7, unit="D")).dt.date
-    return d[["model_kodu", "kategori", "hafta", "haftalik_hiz", "gecen_hafta", "ort4", "tahmin_model", "stok",
-              "temsili_stok", "stok_hafta", "tukenme_tarihi"]].sort_values("stok_hafta").round(3)
+    d = d[["model_kodu", "kategori", "hafta", "haftalik_hiz", "gecen_hafta", "ort4", "tahmin_model", "stok",
+           "temsili_stok", "stok_hafta", "tukenme_tarihi"]].sort_values("stok_hafta")
+    return d.round({s: 3 for s in d.select_dtypes("number").columns})    # tarih sütunu (hafta) yuvarlanmaz
 
 
 def degerlendir(sahteler=None, test=None):

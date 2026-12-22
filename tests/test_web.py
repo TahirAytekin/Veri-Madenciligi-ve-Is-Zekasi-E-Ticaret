@@ -35,18 +35,42 @@ def test_sayfa_acilir(uygulama, sayfa):
 
 def test_yapildi_isareti_kaydedilir(uygulama):
     yol = CIKTILAR / "sahte" / "yapilanlar.json"
-    once = yol.read_text(encoding="utf-8") if yol.exists() else None
+    etki = CIKTILAR / "sahte" / "etki_kayitlari.json"           # F3-06: işaret uygulama tarihiyle de kaydedilir
+    onceler = {p: p.read_text(encoding="utf-8") if p.exists() else None for p in (yol, etki)}
     try:
         uygulama.switch_page("sayfalar/aksiyon_plani.py").run()
         kutu = uygulama.checkbox[0]
-        kutu.check().run() if not kutu.value else kutu.uncheck().run()
+        isaretlendi = not kutu.value
+        kutu.check().run() if isaretlendi else kutu.uncheck().run()
         assert not uygulama.exception
         assert yol.exists() and isinstance(json.loads(yol.read_text(encoding="utf-8")), list)
+        kayitlar = json.loads(etki.read_text(encoding="utf-8")) if etki.exists() else {}
+        assert (len(kayitlar) > 0) == isaretlendi
+        assert not uygulama.exception and uygulama.subheader[-1].value == "Uygulanan tavsiyelerin etkisi"
     finally:                                                    # testin izini bırakma
-        if once is None:
-            yol.unlink(missing_ok=True)
-        else:
-            yol.write_text(once, encoding="utf-8")
+        for p, once in onceler.items():
+            if once is None:
+                p.unlink(missing_ok=True)
+            else:
+                p.write_text(once, encoding="utf-8")
+
+
+def test_siparis_listesi_dugmesi(uygulama):
+    uygulama.switch_page("sayfalar/talep_stok.py").run()
+    assert not uygulama.exception
+    dugme = [d for d in uygulama.get("download_button") if "Sipariş listesini indir" in d.proto.label]
+    assert len(dugme) == 1
+
+
+def test_siparis_listesi_icerigi():
+    import pandas as pd
+    t = pd.DataFrame({"ürün": ["a", "b", "c"], "model_kodu": ["A", "B", "C"], "kategori": ["x", "x", "y"],
+                      "stok": [5, 50, 2], "haftalik_hiz": [2.04, 1.0, 3.0], "stok_hafta": [2.5, 50.0, 0.7],
+                      "tukenme_tarihi": ["2026-01-10", "2027-01-01", "2026-01-03"], "siparis": [13, 0, 25]})
+    s = ortak.siparis_listesi(t)
+    assert s["model kodu"].tolist() == ["C", "A"]                   # siparişi olmayan yok; önce tükenecek başta
+    assert s["önerilen sipariş"].tolist() == [25, 13] and s["haftalık satış hızı"].tolist() == [3.0, 2.0]
+    assert "ürün" in s.to_csv(index=False).encode("utf-8-sig").decode("utf-8-sig")   # Excel için BOM'lu UTF-8
 
 
 def test_urun_filtresi_ve_karti(uygulama):
@@ -56,6 +80,56 @@ def test_urun_filtresi_ve_karti(uygulama):
     urun = uygulama.selectbox[-1]
     urun.select_index(len(urun.options) - 1).run()
     assert not uygulama.exception
+
+
+def test_urun_segmentleri_liste_ve_karti_birlikte_filtreler():
+    at = AppTest.from_file(str(UYGULAMA), default_timeout=300)
+    at.session_state["veri"] = "sahte"
+    at.run()
+    at.switch_page("sayfalar/urunler.py").run()
+    assert not at.exception
+    tumu = at.dataframe[0].value
+    at.multiselect(key="urun_abc").set_value(["A"])
+    for sinif in ("X", "Z"):
+        at.multiselect(key="urun_xyz").set_value([sinif]).run()
+        assert not at.exception
+        beklenen = tumu[(tumu.ABC == "A") & (tumu.XYZ == sinif)]
+        assert len(beklenen) > 0
+        assert set(at.dataframe[0].value.model_kodu) == set(beklenen.model_kodu)
+        assert len(at.selectbox[-1].options) == len(beklenen)
+        assert any(f"**A{sinif}**" in m.value for m in at.markdown)
+
+    at.multiselect(key="urun_abc").set_value([])
+    at.multiselect(key="urun_xyz").set_value(["Yetersiz geçmiş"]).run()
+    assert not at.exception
+    assert any("12 tam hafta gerekir" in i.value for i in at.info)
+
+
+def test_urun_segmenti_bos_sonuctan_sonra_listeyi_geri_getirir():
+    at = AppTest.from_file(str(UYGULAMA), default_timeout=300)
+    at.session_state["veri"] = "sahte"
+    at.run()
+    at.switch_page("sayfalar/urunler.py").run()
+    assert not at.exception
+    tumu = at.dataframe[0].value
+    # Satış olmayan 12 tam hafta, gözlem sayısının yetersiz olmasından ayrı tutulmalı.
+    at.multiselect(key="urun_xyz").set_value(["Satış yok"]).run()
+    assert not at.exception
+    assert any("teslim edilen satış yok" in i.value for i in at.info)
+    assert (at.dataframe[0].value.XYZ == "Satış yok").all()
+
+    # Demo verisinde C grubunda düzenli satış yapan ürün yok.
+    at.multiselect(key="urun_abc").set_value(["C"])
+    at.multiselect(key="urun_xyz").set_value(["X"]).run()
+    assert not at.exception
+    assert any("Bu filtrelere uyan ürün yok" in i.value for i in at.info)
+    assert not at.dataframe and not any(s.label == "Ürün" for s in at.selectbox)
+
+    at.multiselect(key="urun_abc").set_value([])
+    at.multiselect(key="urun_xyz").set_value([]).run()
+    assert not at.exception
+    assert set(at.dataframe[0].value.model_kodu) == set(tumu.model_kodu)
+    assert len(at.selectbox[-1].options) == len(tumu)
 
 
 def test_filtre_bos_secimde_hepsi():

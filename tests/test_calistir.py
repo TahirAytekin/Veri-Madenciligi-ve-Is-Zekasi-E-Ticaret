@@ -6,7 +6,7 @@ import calistir
 from hazirlama.ortak import PROJE
 from modeller.ortak.degerlendir import CIKTILAR
 
-HIZLI = ["kalip", "stok", "durum", "tavsiye", "kart"]          # yorum (BERT) ve bilgi (embedding) ağır
+HIZLI = ["kalip", "stok", "durum", "tavsiye", "uyari", "kart"]          # yorum (BERT) ve bilgi (embedding) ağır
 
 
 def _dogrulama_dosyalari():

@@ -57,6 +57,14 @@ st.dataframe(t[["ürün", "kategori", "stok", "haftalik_hiz", "stok_hafta", "tuk
                                 help="F2-05; gerçek testte referansı geçemedi, yalnızca karşılaştırma için")})
 st.caption(f"{len(stok) - len(gercek)} üründe stok temsili (varyant stoğu ≥ 900, satıcının yazdığı sembolik sayı); "
            "bunlarda süre hesaplanmaz ve tabloda yoktur.")
+liste = ortak.siparis_listesi(t)
+bit = ortak.veri_araligi(veri)[1]
+st.download_button(f"📥 Sipariş listesini indir (.csv, {len(liste)} ürün)",
+                   liste.to_csv(index=False).encode("utf-8-sig"),
+                   file_name=f"siparis_listesi_{veri}_{bit:%Y-%m-%d}_tedarik{tedarik}_hedef{hedef}.csv",
+                   mime="text/csv", disabled=liste.empty,
+                   help="Yalnızca önerilen siparişi olan ürünler, önce tükenecek olan başta; tedarikçiye "
+                        "gönderilebilir. Yukarıdaki tedarik süresi ve hedef haftaya göre hesaplanır.")
 
 # --- Ürün ayrıntısı
 st.subheader("Ürünün haftalık satışı")
@@ -78,6 +86,7 @@ else:
 
 ortak.karar_kutusu("Karar", [
     f"{len(risk)} ürünün stoğu tedarik süresinden ({tedarik} hafta) önce bitiyor: tablodaki 'önerilen sipariş' "
-    "kadar sipariş verin." if len(risk) else f"Hiçbir ürünün stoğu {tedarik} haftadan önce bitmiyor.",
+    "kadar sipariş verin; listeyi indirip tedarikçiye gönderebilirsiniz."
+    if len(risk) else f"Hiçbir ürünün stoğu {tedarik} haftadan önce bitmiyor.",
     "Sezon geçişlerinde (yaz/kış) satış hızı hızla değişir; Aksiyon Planı'ndaki sezon hazırlığı tavsiyelerine bakın.",
 ])

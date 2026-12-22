@@ -2,7 +2,7 @@
 
 Projeye dönen ya da yeni katılan herkesin ilk okuyacağı sayfa. **Her devirde ve her PR birleştirmesinde güncellenir.**
 
-**Son güncelleme:** 2026-10-26 · **Güncelleyen:** Tahir
+**Son güncelleme:** 2026-12-22 · **Güncelleyen:** Tahir (Aralık PR'ları #31–#36 birleştirildi)
 **Takvim:** 14 gün, Gün 1 = 26.10.2026 Pzt, teslim = 08.11.2026 Paz ([plan §4](PROJE_PLANI.md#4-takvim-14-gün))
 **Bugün:** Gün 1 (26.10) · **Güncel faz:** F2 tamamlandı (P1) → F3 — Tavsiye motoru
 **Depo:** https://github.com/TahirAytekin/Veri-Madenciligi-ve-Is-Zekasi-E-Ticaret
@@ -45,7 +45,13 @@ Projeye dönen ya da yeni katılan herkesin ilk okuyacağı sayfa. **Her devirde
 - **Asistanın grafik çizmesi (F4-07 ✅):** yeni araç `grafik_ciz` (metrik veya salt okunur SQL → çizgi/çubuk); grafik panelde çizilir, modele yalnızca özet gider; yarım kalan son hafta/ay için uyarı (model bunu cevapta söylüyor). Gerçek denemede soru başına 0,04–0,12 sent. Araç strict değil: API'nin strict şemalarda toplam 24 isteğe bağlı alan sınırı var (yeni test bu sınırı denetliyor). F4-05 değerlendirmesi Haiku ile yeniden çalıştırıldı: değişiklik yok (%96,9, kaynak %100), grafik istenmeyen soruda grafik çizilmedi.
 - **İnternet demosu (F5-12, kod hazır; [DEMO.md](DEMO.md)):** yalnızca sahte veri, hafif paketler (`web/requirements.txt`, PyTorch/transformers yok), `DEMO=1` ile asistan ve Claude kapalı; ilk açılışta çıktılar üretilir (~30 sn), yorum analizi sahte sonuçları depoda (`web/demo_ciktilar/`). Temiz ortamda: 9 sayfa hatasız, en yüksek bellek 333 MB. CI'da yeni "İnternet demosu" işi. **Yayına alma Tahir'de** (Streamlit Community Cloud, adımlar DEMO.md).
 - **Sepet analizi (F2-11) kapsam dışı:** gerçek 3.138 siparişin yalnızca 107'sinde (%3,4) birden fazla farklı ürün var; en az 5 kez birlikte alınan tek bir ürün çifti var (10 kez, lift 2,6) ve zaten çapraz satış tavsiyesinde. Kategori düzeyinde de birliktelik yok (en sık çiftlerde lift 0,1–0,4: rastlantıdan daha az birlikte alınıyor).
-- **Sıradaki adım:** demoyu yayına al (Tahir) → 9. final rapor, sunum, kullanım kılavuzu (F6-02…F6-04). Ekip K-14'ü onaylamalı.
+- **Kullanım kılavuzu (F6-04 ✅):** [KULLANIM.md](KULLANIM.md): kurulum (sahte/gerçek, `.env` alanları), 9 sayfanın kullanımı, haftalık akış, güncelleme komutları, sayıları okuma notları, sorun giderme. README'ye bağlandı; `git clone` satırı gerçek depo adresiyle düzeltildi.
+- **Tavsiye etki takibi (F3-06 ✅, [kurallar → Etki takibi](TAVSIYE_KURALLARI.md#etki-takibi-f3-06)):** Aksiyon Planı'nda "yapıldı" işaretlenen tavsiye uygulama tarihiyle kaydedilir; 4 hafta sonra (iade oranında 6 hafta + 21 gün) izlenen metrik önce/sonra karşılaştırılır. Ürün tavsiyelerinde fark içinde fark (kontrol: mağazanın geri kalanı), plasebo gürültü bandı (sahtede tüm medyanlar ≈ 0), beklenen ve gerçekleşen TL/ay yan yana. `analiz/metrikler.hesapla` artık `filtre` / `haric` alıyor (tek ürün, ürün hariç mağaza). Sahte veride planı geçmişe uygulanmış sayan denemede (`--deneme 2026-06-01`) 10 aksiyonun 9'u gürültü içinde, 1'i olumsuz: sahtede tavsiyeler gerçekten uygulanmadığı için beklenen sonuç.
+- **Sipariş listesi (F5-13 ✅):** Talep ve Stok → "Sipariş listesini indir (.csv)": yalnızca önerilen siparişi olan ürünler, önce tükenecek olan başta; seçilen tedarik süresi ve hedef hafta dosya adında. Excel için BOM'lu UTF-8.
+- **Stok ve iade uyarıları (F3-07 ✅):** `python -m tavsiye.uyari --veri sahte`; üretim hattının ve internet demosunun adımı, Genel Bakış'ta 🔔 listesi. E-posta gönderilmez.
+- **Ürün segmentasyonu (F2-13 ✅, [kart](modeller/F2-13.md)):** son 90 günün net satışına göre ABC (ilk %80 A, sonraki %15 B), son 12 tam haftanın satış düzenine göre XYZ (CV ≤ 0,5 X, ≤ 1 Y); Ürünler sayfasında ABC/XYZ filtreleri ve ürün kartında segmente göre stok takip önerisi (`analiz/abc_xyz.py`).
+- **Sunum demo akışı (F6-03 🟨):** [5 dakikalık panel demo akışı](rapor/sunum_demo_akisi.md) hazır; slaytlar bekliyor.
+- **Sıradaki adım:** demoyu yayına al (Tahir) → final rapor (F6-02) ve sunum slaytları (F6-03). Ekip K-14'ü onaylamalı.
 
 ## Aktif görevler
 
@@ -89,11 +95,15 @@ Yarım bırakılıp devralınmayı bekleyen görevler (devir notu bağlantısıy
 |---|---|---|---|
 | Tahir | [TahirAytekin](https://github.com/TahirAytekin) | proje sahibi, gerçek veri | ✅ |
 | — | [cgnarsln-arch](https://github.com/cgnarsln-arch) | — | ⬜ |
-| Deha Furkan Sarıer | [dehasarier2005](https://github.com/dehasarier2005) | — | ⬜ |
-| Selim | [selimmoroglu](https://github.com/selimmoroglu) | — | ⬜ |
-| Yakup | [yakup-ayata](https://github.com/yakup-ayata) | — | ⬜ |
+| Deha Furkan Sarıer | [dehasarier2005](https://github.com/dehasarier2005) | F3-06, F5-13, F6-04 | ⬜ |
+| Selim | [selimmoroglu](https://github.com/selimmoroglu) | F2-13 | ⬜ |
+| Yakup | [yakup-ayata](https://github.com/yakup-ayata) | F3-07 | ⬜ |
+| İbrahim Altıparmak | [ibrahimaltiparmak7](https://github.com/ibrahimaltiparmak7) | F6-03 | ⬜ |
 
 ## Son devir notları
+- 2026-12-19 — Selim — [F2-13 son kontrol ve kullanım kılavuzu](modeller/F2-13.md)
+- 2026-12-19 — Selim — [F2-13 Ürünler ekranı ve stok önerileri](devir/2026-12-19-selim-F2-13.md)
+- 2026-12-18 — Selim — [F2-13 ürünlerin gelir payı ve haftalık satış düzeni](devir/2026-12-18-selim-F2-13.md)
 - 2026-10-24 — Tahir — [Başlangıç: veri altyapısı ve proje planı](devir/2026-10-24-tahir-baslangic.md)
 
 ## Ölçümler

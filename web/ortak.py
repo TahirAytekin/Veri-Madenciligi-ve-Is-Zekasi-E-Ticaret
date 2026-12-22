@@ -128,6 +128,21 @@ def kartlar(veri, surum=None):
     return k, bilgi
 
 
+@st.cache_data(show_spinner="Uygulanan tavsiyelerin etkisi ölçülüyor…")
+def _etki_olcumleri(veri, surum=None, kayitlar_metni=None):
+    from tavsiye import etki_takibi
+    return etki_takibi.rapor(veri)
+
+
+def etki_olcumleri(veri):
+    """Etki takibi (F3-06): kayıtlar veya veri değişince yeniden ölçülür."""
+    from tavsiye import etki_takibi
+    kayitlar = etki_takibi.kayitlar(veri)
+    if not kayitlar:
+        return []
+    return _etki_olcumleri(veri, _surum(veri), json.dumps(kayitlar, sort_keys=True, default=str))
+
+
 @st.cache_data
 def dogrulama():
     return json.loads((PROJE / "docs" / "rapor" / "02_dogrulama.json").read_text(encoding="utf-8"))
@@ -242,6 +257,15 @@ def karar_kutusu(baslik, maddeler):
         st.markdown(f"**🎯 {baslik}**")
         for madde in maddeler:
             st.markdown(f"- {madde}")
+
+
+def siparis_listesi(t):
+    """Talep ve Stok (F5-13): önerilen siparişi olan ürünler, tedarikçiye gönderilecek biçimde (önce tükenecek olan)."""
+    s = t[t.siparis > 0].sort_values("stok_hafta")
+    return pd.DataFrame({"ürün": s["ürün"], "model kodu": s.model_kodu, "kategori": s.kategori,
+                         "stok": s.stok, "haftalık satış hızı": s.haftalik_hiz.round(1),
+                         "stok kaç hafta yeter": s.stok_hafta.round(1), "tahmini tükenme": s.tukenme_tarihi,
+                         "önerilen sipariş": s.siparis.astype(int)})
 
 
 def tavsiye_satiri(t):
