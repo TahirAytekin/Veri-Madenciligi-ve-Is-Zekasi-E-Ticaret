@@ -130,3 +130,17 @@ def test_karar():
     assert e.karar("satilan_adet", 0.01, band) == "belirsiz"
     assert e.karar("satilan_adet", np.nan, band) == "yetersiz_veri"
     assert e.karar("satilan_adet", 0.10, None) == "belirsiz"
+
+
+def test_gerceklesen_tl_zarar_eden_urunde_mevsimi_dogru_yonde_duser(monkeypatch):
+    """Mağaza %10 büyürken zarar eden ürünün zararı da %10 büyüdüyse tavsiyenin etkisi sıfırdır."""
+    degerler = {(False, "once"): -100.0, (False, "sonra"): -110.0, (True, "once"): 1000.0, (True, "sonra"): 1100.0}
+    t0 = pd.Timestamp("2026-06-01")
+
+    def sahte_hesapla(ad, veri, b, e_, filtre=None, haric=False):
+        return degerler[(haric, "once" if pd.Timestamp(e_) <= t0 else "sonra")]
+
+    monkeypatch.setattr(e.m, "hesapla", sahte_hesapla)
+    assert e.gerceklesen_tl(VERI, t0, {"model_kodu": ["x"]}) == pytest.approx(0)
+    degerler[(False, "sonra")] = -90.0                         # zarar azaldı: mevsime rağmen olumlu etki
+    assert e.gerceklesen_tl(VERI, t0, {"model_kodu": ["x"]}) > 0

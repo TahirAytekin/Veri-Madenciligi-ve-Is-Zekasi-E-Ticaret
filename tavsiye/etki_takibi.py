@@ -15,8 +15,9 @@ Gürültü bandı (plasebo): hiçbir şey yapılmamış rastgele ürün ve tarih
 %90'ının düştüğü aralık. Gerçek fark bandın dışında ve iyi yöndeyse "olumlu", kötü yöndeyse "olumsuz", içindeyse
 "belirsiz". Bu nedensellik kanıtı değildir (aynı dönemde başka şey de değişmiş olabilir); yön ve büyüklük göstergesidir.
 
-Gerçekleşen TL: katkı payının uygulamadan sonraki aylık değişimi; ürün tavsiyesinde mağazanın geri kalanındaki değişim
-ürünün büyüklüğüyle orantılanıp düşülür. Tavsiyedeki beklenen etkiyle (üst sınır) yan yana gösterilir.
+Gerçekleşen TL: katkı payının uygulamadan sonraki aylık değişimi; ürün tavsiyesinde mağazanın geri kalanındaki göreli
+değişim ürünün kendi katkısına uygulanıp düşülür (zarar eden üründe zarar da aynı oranda büyür).
+Tavsiyedeki beklenen etkiyle (üst sınır) yan yana gösterilir.
 
 Sayılar yalnızca analiz/metrikler.py ile hesaplanır. Kayıtlar: ciktilar/<veri>/etki_kayitlari.json; ölçüm:
 ciktilar/<veri>/etki_takibi.json (ikisi de git'e girmez).
@@ -170,7 +171,8 @@ def gerceklesen_tl(veri, t0, filtre=None, n=VARSAYILAN_PENCERE):
     beklenmedik = 0.0
     if filtre:
         ko, ks = h(ob, obt, True), h(sb, sbt, True)
-        beklenmedik = (ks - ko) * abs(once) / ko if ko > 0 else 0.0     # mağazanın değişimi, ürün büyüklüğünde
+        # mağazanın göreli değişimi ürünün kendi katkısına uygulanır: zarar eden üründe zarar da aynı oranda büyür
+        beklenmedik = once * (ks / ko - 1) if ko > 0 else 0.0
     return (sonra - once - beklenmedik) * 30 / n
 
 
