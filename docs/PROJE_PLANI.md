@@ -179,6 +179,9 @@ gantt
 | F1-05 | `analiz/senaryo.py`: ne olur simülatörü ("iade %X düşerse", "desi 1 azalırsa", "indirim %Y olursa", "komisyon değişirse"); isteğe bağlı ürün maliyeti girişi | P1 | F1-02 | modül + testler | Tahir | ✅ |
 | F1-06 | **Sahte veri v2:** sahte üreticiyi test öncesi gerçek veriye (23.10.2025–15.07.2026, toplu istatistikler) kalibre et; F2-02/F2-03'ü v2 ile yeniden çalıştır, v1 ile karşılaştır | P1 | F1-04, F2-03 | `docs/rapor/sahte_v2_kalibrasyon.md` + `hazirlama/kalibrasyon.py` | Tahir | ✅ |
 | F1-07 | **Sahte veri v3:** talep dinamiği (kalıcılık, yoğunlaşma, ölçek) ve iade eğilimi test öncesi gerçek veriye kalibre; F2-05 ve F2-02 v3 ile yeniden test | P2 | F1-06, F2-05 | `docs/rapor/sahte_v3_talep.md` + `hazirlama/kalibrasyon_talep.py` | Tahir | ✅ (A ✗: v3 ana veri olmadı; talep modeli naifle başa baş) |
+| F1-08 | **Sahte veri v4:** fiyat seviyesi 05.11–22.12.2026 gerçek katalogdan (eşofman altı, t-shirt) | P3 | F1-06 | [`docs/rapor/sahte_v4_fiyat.md`](rapor/sahte_v4_fiyat.md) + `--v4` | Tahir | ✅ (kısmi: ort. sepet 842 → 923 TL, gerçek 1.167; kalan fark kategori karışımı) |
+| F1-09 | **Sahte veri v5:** v4 + 22.12.2026'ya uzatma (Kasım–Aralık) + çok ürünlü paket oranı; yeni pencere veri kontrolü `hazirlama/yeni_pencere_kontrol.py` | P3 | F1-08 | [`docs/rapor/sahte_v5.md`](rapor/sahte_v5.md) + `--v5` | Tahir | ✅ (v5 model eğitiminde kullanılmaz) |
+| F2-14 | **Yeni gerçek pencerede model testi (önceden kayıt):** F2-12'nin 9 sonucu 24.10.2026 sonrası gerçek pencerede aynı kod ve modellerle yeniden; birincil: F2-02, F2-04A, F2-10 | P2 | F1-09, tam gerçek çekim | [`docs/modeller/F2-14.md`](modeller/F2-14.md) | Tahir | ⏳ kayıt yapıldı; tam çekim (12 tablo, barkodlu, 24.10'dan) bekleniyor |
 
 ### F2 — Tahmin modelleri: sahtede eğit, gerçekte doğrula (Gün 3–7)
 

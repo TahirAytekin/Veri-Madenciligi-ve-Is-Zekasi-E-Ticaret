@@ -17,6 +17,7 @@ veri/sahte_t*/
 veri/sahte_v1*/
 veri/sahte_v3*/
 veri/sahte_v4*/
+veri/sahte_v5*/
 
 # Çalışma çıktıları ve ortam
 .venv/
