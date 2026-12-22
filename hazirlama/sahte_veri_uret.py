@@ -6,6 +6,8 @@
     python hazirlama/sahte_veri_uret.py --tohum 1             # sağlamlık kontrolü için  -> veri/sahte_t1/ (git'e girmez)
     python hazirlama/sahte_veri_uret.py --v1 [--tohum 1]      # F1-06 öncesi üretici     -> veri/sahte_v1[_t1]/ (git'e girmez)
     python hazirlama/sahte_veri_uret.py --v4                  # Kasım–Aralık 2026 fiyat seviyesi -> veri/sahte_v4/ (git'e girmez)
+    python hazirlama/sahte_veri_uret.py --v6                  # v5 + kategori karışımı ve fiyat gerçek satıştan -> veri/sahte_v6/ (git'e girmez)
+    python hazirlama/sahte_veri_uret.py --v5                  # v4 + 22.12.2026'ya uzatılmış + sepet oranı -> veri/sahte_v5/ (git'e girmez)
 
 Dağılımlar gerçek verinin özetlerinden ayarlandı (kategori karışımı, fiyat aralıkları, saat/gün
 deseni, il dağılımı, indirim türleri, kargo süreleri, puan dağılımı, soru konuları). Hiçbir gerçek
@@ -23,6 +25,7 @@ Modellerin öğrenebilmesi için veriye bilinçli olarak şu ilişkiler gömüld
 import hashlib
 import sys
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -36,7 +39,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 TOHUM = int(sys.argv[sys.argv.index("--tohum") + 1]) if "--tohum" in sys.argv else 42
 BASLANGIC = date(2024, 10, 17)
-BITIS = datetime(2026, 10, 16, 18, 0)   # veri çekim anı
+BITIS = datetime(2026, 12, 22, 16, 0) if ("--v5" in sys.argv or "--v6" in sys.argv) else datetime(2026, 10, 16, 18, 0)   # veri çekim anı (v5: Kasım–Aralık dahil)
 HEDEF_GUNLUK_SATIR = 36                 # son 90 günde günlük ortalama satış satırı (gerçekte ~36)
 
 # Sahte veri v2 (F1-06): iade yapısı test öncesi gerçek veriye (23.10.2025–15.07.2026) kalibre edildi. Kaynak:
@@ -66,11 +69,12 @@ TESLIM_DONUSUMU = 0.9        # D3: birincil talep → teslim edilen satış biri
 PENCERE = (date(2025, 10, 23), date(2026, 7, 16))
 IADE_EGILIMI = 4.5           # D4: iade olasılığı penceren başından sonuna bu kat artar (önce ve sonra sabit)
 MAGAZA = "DEMOSTORE"
-SURUM = "v1" if "--v1" in sys.argv else "v3" if "--v3" in sys.argv else "v4" if "--v4" in sys.argv else "v2"
+SURUM = ("v1" if "--v1" in sys.argv else "v3" if "--v3" in sys.argv else "v4" if "--v4" in sys.argv
+         else "v5" if "--v5" in sys.argv else "v6" if "--v6" in sys.argv else "v2")
 if SURUM == "v1":   # karşılaştırma için F1-06 öncesi üretici: aynı tohumla eski veriyi birebir üretir
     KATEGORI_IADE, UYUM_SINIR, KALIP_OLASILIK, BEDEN_SECIMI = {}, 99, [0.20, 0.65, 0.15], [0.75, 0.15, 0.10]
     DAR_KATSAYI, BOL_KATSAYI, NEDEN_BEDEN_AGIRLIGI, SORUNLU_ORANI, URUN_SAPMA = 0.30, 0.32, 3.0, 0.035, 0
-CIKTI = VERI / ("sahte" + {"v1": "_v1", "v2": "", "v3": "_v3", "v4": "_v4"}[SURUM] + ("" if TOHUM == 42 else f"_t{TOHUM}"))
+CIKTI = VERI / ("sahte" + {"v1": "_v1", "v2": "", "v3": "_v3", "v4": "_v4", "v5": "_v5", "v6": "_v6"}[SURUM] + ("" if TOHUM == 42 else f"_t{TOHUM}"))
 
 rng = np.random.default_rng(TOHUM)
 
@@ -108,10 +112,19 @@ KAT = {k[0]: dict(zip(["ad", "is_birimi", "komisyon", "beden_seti", "fiyat", "ta
 
 # v4: fiyat seviyesi, 05.11–22.12.2026 gerçek katalogundan (brüt ≈ net / 0,895; 10.–90. yüzdelik). Yalnızca örneği yeterli
 # (≥20 ürün) ve aralığı belirgin dışında kalan kategoriler değişir; rastgele sayı dizisi v2 ile aynı kalır.
+# v5 ayrıca: veri çekim anı 22.12.2026 (Kasım–Aralık kampanyaları dahil) ve birden fazla ürünlü paket oranı (%3,4–3,8 gerçek).
+SEPET_EK = 0.035 if SURUM in ("v5", "v6") else 0.075      # sepete ikinci ürün eklenme olasılığı (v2/v4: ~%7,8 çok ürünlü paket)
 FIYAT_V4 = {"Eşofman Altı": (579, 1299), "T-Shirt": (629, 1499)}
-if SURUM == "v4":
+if SURUM in ("v4", "v5"):
     for ad, aralik in FIYAT_V4.items():
         KAT[ad]["fiyat"] = aralik
+if SURUM == "v6":   # kategori ağırlıkları ve fiyat aralıkları gerçek barkodlu satışlardan (bkz. kalibrasyon_v6.py)
+    import json
+    _kal = json.loads((Path(__file__).with_name("v6_kalibrasyon.json")).read_text(encoding="utf-8"))
+    for ad, aralik in _kal["fiyat"].items():
+        KAT[ad]["fiyat"] = tuple(aralik)
+    for ad, agirlik in _kal["talep"].items():
+        KAT[ad]["talep"] = agirlik
 
 # Aylık mevsim çarpanları (Ocak..Aralık)
 MEVSIM = {
@@ -574,7 +587,7 @@ for t, c, gun in birincil:
 
     # --- Sepet
     sepet = [icerikler[c]]
-    while len(sepet) < 4 and rng.random() < (0.075 if len(sepet) == 1 else 0.12):
+    while len(sepet) < 4 and rng.random() < (SEPET_EK if len(sepet) == 1 else 0.12):
         ek = tamamlayici_sec(sepet[0], gun)
         if ek is None:
             break
@@ -982,7 +995,7 @@ sorular["cevap_suresi_dk"] = (sorular.cevap_tarihi - sorular.soru_tarihi).dt.tot
 # Ortalama, gerçek veriye göre ayarlanır (HEDEF_IADE_ORANI: teslim edilen birimlere göre iade talebi).
 
 # K1 (v2): finans İade / Satış test öncesi gerçekteki %8,2'ye uysun diye (v1: talep %16,3 hedefi)
-HEDEF_IADE_ORANI = 0.117 if SURUM in ("v2", "v4") else 0.163
+HEDEF_IADE_ORANI = 0.117 if SURUM in ("v2", "v4", "v5", "v6") else 0.163
 IADE_NEDENI = {
     "SMALLSIZE": "Bedeni/Ebatı Küçük Geldi", "BIGSIZE": "Bedeni/Ebatı Büyük Geldi", "DISLIKE": "Beğenmedim",
     "DAMAGEDITEM": "Kusurlu ürün gönderildi", "WRONGITEM": "Yanlış ürün gönderildi",
