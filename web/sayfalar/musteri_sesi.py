@@ -40,13 +40,14 @@ else:
         u = (y.merge(urun[["icerik_id", "model_kodu"]], on="icerik_id").groupby("model_kodu")
              .agg(yorum=("puan", "size"), ortalama_puan=("puan", "mean"), dusuk=("puan", lambda s: (s <= 2).mean())))
         u = u[u.yorum >= MIN_YORUM].sort_values(["ortalama_puan", "yorum"], ascending=[True, False]).head(10)
-        st.subheader("Düşük puanlı ürünler")
+        st.markdown("**Düşük puanlı ürünler**")
         if u.empty:
             st.caption(f"En az {MIN_YORUM} yorumu olan ürün yok.")
         else:
             st.dataframe(u.assign(ürün=u.index.map(adlar), dusuk=u.dusuk * 100)
                          [["ürün", "yorum", "ortalama_puan", "dusuk"]], hide_index=True, width="stretch",
-                         column_config={"ürün": st.column_config.TextColumn(width="large"),
+                         column_config={"ürün": st.column_config.TextColumn(width="medium"),
+                                        "yorum": st.column_config.NumberColumn(width="small"),
                                         "ortalama_puan": st.column_config.NumberColumn("puan", format="%.1f"),
                                         "dusuk": st.column_config.ProgressColumn(
                                             "1–2 puanlı yorum", format="%.0f%%", min_value=0, max_value=100)})

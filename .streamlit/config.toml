@@ -8,6 +8,10 @@ port = 8501
 [browser]
 gatherUsageStats = false
 
+[client]
+# Dağıtım düğmesi ve geliştirici menüsü satıcıya gösterilmez
+toolbarMode = "minimal"
+
 # Renkler: design-system/satici-karar-destek/MASTER.md (ui-ux-pro-max). Ayrıntılı stil web/stil.py içinde.
 [theme]
 base = "light"

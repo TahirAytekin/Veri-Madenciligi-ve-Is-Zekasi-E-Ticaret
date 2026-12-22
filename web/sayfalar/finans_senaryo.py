@@ -17,8 +17,8 @@ def selale(t, baslik):
     adlar = [a for _, a in KALEMLER] + ["Katkı payı"]
     fig = go.Figure(go.Waterfall(
         x=adlar, y=degerler, measure=olcu, text=[tl(abs(v)) for v in degerler], textposition="outside",
-        connector=dict(line=dict(color="rgba(128,128,128,0.4)")), decreasing=dict(marker=dict(color="#e34948")),
-        increasing=dict(marker=dict(color=ortak.SERI[0])), totals=dict(marker=dict(color="#1baf7a")),
+        connector=dict(line=dict(color="rgba(128,128,128,0.4)")), decreasing=dict(marker=dict(color="#C2410C")),
+        increasing=dict(marker=dict(color=ortak.SERI[0])), totals=dict(marker=dict(color=ortak.SERI[0])),
         hovertemplate="%{x}: %{y:,.0f} TL<extra></extra>"))
     fig.update_layout(title=dict(text=baslik, font=dict(size=14)), showlegend=False)
     fig.update_yaxes(tickformat=",.0f", ticksuffix=" TL")

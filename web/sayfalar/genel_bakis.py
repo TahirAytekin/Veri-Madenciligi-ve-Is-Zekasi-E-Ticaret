@@ -28,8 +28,12 @@ for satir in range(0, len(kpi), 4):
         degisim = k["degisim"]
         delta = None if degisim is None or pd.isna(degisim) else f"{degisim * 100:+.1f}%".replace(".", ",")
         iyi = k.get("iyilesme")
-        kol.metric(k["baslik"], bicim(k["deger"]), delta,
-                   delta_color="off" if iyi in (None, 0) or pd.isna(iyi) else ("normal" if iyi > 0 else "inverse"),
+        # Yeşil = iyileşme: artış iyiyse normal, düşüş iyiyse (iade, iptal...) ters renk
+        if iyi in (None, 0) or pd.isna(iyi) or delta is None:
+            renk = "off"
+        else:
+            renk = "normal" if (iyi > 0) == (degisim > 0) else "inverse"
+        kol.metric(k["baslik"], bicim(k["deger"]), delta, delta_color=renk,
                    help=f"Önceki 30 gün: {bicim(k['onceki'])}" if k["onceki"] is not None else None)
 
 # --- Stok ve iade uyarıları (calistir.py üretir)
@@ -50,10 +54,12 @@ with sol:
     st.markdown(f"<div style='font-size:3.2rem;font-weight:700;line-height:1'>{skor['skor']:.0f}"
                 "<span style='font-size:1.2rem;font-weight:400'> / 100</span></div>", unsafe_allow_html=True)
     b = pd.DataFrame([x for x in skor["bilesenler"] if x["puan"] is not None])
-    st.plotly_chart(ortak.cubuk(b.baslik, b.puan.round(0), yatay=True, metin=b.puan.round(0),
+    renkler = [ortak.DURUM_RENK["sorunlu" if p < 40 else "dikkat" if p < 70 else "iyi"] for p in b.puan]
+    st.plotly_chart(ortak.cubuk(b.baslik, b.puan.round(0), yatay=True, metin=b.puan.round(0), renk=renkler,
                                 hover="%{y}: %{x:.0f}/100<extra></extra>", yukseklik=260)
                     .update_xaxes(range=[0, 110], visible=False), width="stretch")
-    st.caption("Bileşenlerin ortalaması; her bileşen kötü–iyi eşikleri arasında 0–100'e ölçeklenir.")
+    st.caption("Bileşenlerin ortalaması; her bileşen kötü–iyi eşikleri arasında 0–100'e ölçeklenir. "
+               "Yeşil 70 ve üstü, turuncu 40–70, kırmızı 40 altı.")
 
 # --- Haftalık net satış
 with sag:

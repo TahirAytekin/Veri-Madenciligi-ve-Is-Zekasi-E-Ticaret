@@ -41,7 +41,8 @@ def veri_secici():
     """Kenar çubuğunda veri seti seçimi; seçim oturum boyunca saklanır."""
     secenekler = veri_setleri()
     if "veri" not in st.session_state:
-        st.session_state.veri = secenekler[0]
+        # Çıktıları üretilmiş ilk veri setiyle başla; hiçbiri yoksa ilkiyle (uyarı kenar çubuğunda görünür)
+        st.session_state.veri = next((v for v in secenekler if uretim_bilgisi(v)), secenekler[0])
     adlar = {"gercek": "Gerçek mağaza", "sahte": "Sahte (demo)"}
     st.sidebar.radio("Veri kaynağı", secenekler, key="veri", format_func=adlar.get)
     if st.session_state.veri == "gercek":
@@ -188,7 +189,7 @@ def senaryo(veri, **parametreler):
 
 def urun_secimi(etiket, kodlar, adlar, key=None):
     """Ürün seçimi: görünen ad → model kodu (format_func kullanılmaz; testte de aynı çalışır)."""
-    secenekler = {f"{adlar.get(k, k)} ({k})": k for k in kodlar}
+    secenekler = {(k if adlar.get(k, k) == k else f"{adlar.get(k, k)} ({k})"): k for k in kodlar}
     secim = st.selectbox(etiket, list(secenekler), key=key)
     return secenekler.get(secim)
 
@@ -232,9 +233,11 @@ def cubuk(x, y, baslik="", yatay=False, metin=None, renk=SERI[0], yukseklik=320,
                            marker=dict(color=renk, cornerradius=4), text=metin, textposition="outside",
                            hovertemplate=hover))
     fig.update_layout(title=dict(text=baslik, font=dict(size=14)), bargap=0.35)
+    fig.update_traces(cliponaxis=False)
     if yatay:
         fig.update_yaxes(autorange="reversed")
-    return tema(fig, yukseklik)
+        fig.update_layout(margin=dict(r=48))
+    return tema(fig, yukseklik).update_layout(margin=dict(l=8, r=48 if yatay else 8, t=32, b=8))
 
 
 def filtre(sutun, secilenler):

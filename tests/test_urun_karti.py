@@ -54,8 +54,9 @@ def test_etiketler_ve_durum():
     assert u.genel_durum([]) == "iyi"
     assert "zarar" in u._etiketler(_kart(karlilik={"katki_payi_90": -10}), 0.1, set())
     assert "yuksek_iade" in u._etiketler(_kart(iade={"oran": 0.2}), 0.1, set())
-    assert "kalip_dar" in u._etiketler(_kart(kalip={"etiket": "dar"}), 0.1, set())
-    assert u.genel_durum(["kalip_dar"]) == "dikkat" and u.genel_durum(["kalip_dar", "zarar"]) == "sorunlu"
+    # kalıp ve şikâyet etiketleri doğrulanmadığı için üretilmez
+    assert u._etiketler(_kart(kalip={"etiket": "dar"}), 0.1, set()) == []
+    assert u.genel_durum(["satis_dusuyor"]) == "dikkat" and u.genel_durum(["satis_dusuyor", "zarar"]) == "sorunlu"
 
 
 def test_stok_etiketleri_temsili_ve_satmayan():
