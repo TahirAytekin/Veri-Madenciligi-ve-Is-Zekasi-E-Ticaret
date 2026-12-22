@@ -4,8 +4,8 @@
     python calistir.py --veri sahte --sadece stok,tavsiye
 
 Sırayla: kalıp tablosu (F2-04) → stok tablosu (F2-05) → yorum analizi (F2-06) → durum raporu (F1-03) → tavsiyeler
-ve aksiyon planı (F3) → ürün kartları (F3-05) → uygulanan tavsiyelerin etkisi (F3-06) → asistan bilgi tabanı
-ve arama indeksi (F4) → haftalık PDF rapor.
+ve aksiyon planı (F3) → stok/iade uyarıları (F3-07) → ürün kartları (F3-05) → uygulanan tavsiyelerin etkisi
+(F3-06) → asistan bilgi tabanı ve arama indeksi (F4) → haftalık PDF rapor.
 
 Modeller burada YENİDEN EĞİTİLMEZ ve doğrulama sonuçları YAZILMAZ: model doğrulaması (docs/rapor/02_dogrulama.md)
 önceden kayıtlı ve 25.10.2026 verisiyle dondurulmuş bir sonuçtur; yeni veriyle sessizce değişmemeli. Eğitilmiş model
@@ -75,6 +75,12 @@ def tavsiye(veri):
     return f"{len(liste)} tavsiye, planın aylık etkisi {etki} TL{ek}"
 
 
+def uyari(veri):
+    from tavsiye import uyari as u
+    liste = u.calistir(veri)
+    return f"{len(liste)} stok/iade uyarısı, {sum(x['yeni'] for x in liste)} yeni"
+
+
 def kart(veri):
     from tavsiye import urun_karti
     k, _ = urun_karti.calistir(veri)
@@ -102,8 +108,8 @@ def rapor(veri):
     return f"{yol.name} ({yol.stat().st_size // 1024} KB)"
 
 
-ADIMLAR = {"kalip": kalip, "stok": stok, "yorum": yorum, "durum": durum, "tavsiye": tavsiye, "kart": kart,
-           "etki": etki, "bilgi": bilgi, "rapor": rapor}
+ADIMLAR = {"kalip": kalip, "stok": stok, "yorum": yorum, "durum": durum, "tavsiye": tavsiye, "uyari": uyari,
+           "kart": kart, "etki": etki, "bilgi": bilgi, "rapor": rapor}
 
 
 # ====================================================
