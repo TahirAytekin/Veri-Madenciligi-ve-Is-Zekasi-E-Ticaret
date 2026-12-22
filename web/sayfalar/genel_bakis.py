@@ -28,8 +28,12 @@ for satir in range(0, len(kpi), 4):
         degisim = k["degisim"]
         delta = None if degisim is None or pd.isna(degisim) else f"{degisim * 100:+.1f}%".replace(".", ",")
         iyi = k.get("iyilesme")
-        kol.metric(k["baslik"], bicim(k["deger"]), delta,
-                   delta_color="off" if iyi in (None, 0) or pd.isna(iyi) else ("normal" if iyi > 0 else "inverse"),
+        # Yeşil = iyileşme: artış iyiyse normal, düşüş iyiyse (iade, iptal...) ters renk
+        if iyi in (None, 0) or pd.isna(iyi) or delta is None:
+            renk = "off"
+        else:
+            renk = "normal" if (iyi > 0) == (degisim > 0) else "inverse"
+        kol.metric(k["baslik"], bicim(k["deger"]), delta, delta_color=renk,
                    help=f"Önceki 30 gün: {bicim(k['onceki'])}" if k["onceki"] is not None else None)
 
 # --- Stok ve iade uyarıları (calistir.py üretir)

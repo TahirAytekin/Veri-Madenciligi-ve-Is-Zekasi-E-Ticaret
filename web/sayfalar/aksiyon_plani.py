@@ -52,7 +52,7 @@ k4.metric("Yapıldı", f"{sum(x['id'] in yapildi for x in a)} / {len(a)}")
 st.subheader("Bu haftanın planı")
 for x in a:
     with st.container(border=True):
-        sol, sag = st.columns([0.08, 0.92])
+        sol, sag = st.columns([0.04, 0.96])
         sol.checkbox("yapıldı", value=x["id"] in yapildi, key=f"yap_{x['id']}", label_visibility="collapsed",
                      on_change=isaretle, args=(x["id"],))
         etki = f"**{tl(x['etki_tl'])}/ay**" if x["etki_tl"] is not None else "etki ölçülmedi"
@@ -75,8 +75,9 @@ st.divider()
 st.subheader("Tüm tavsiyeler")
 t = pd.DataFrame(tavsiyeler)
 sol, orta, sag = st.columns(3)
-alanlar = sol.multiselect("Alan", sorted(t.alan.unique()))
-guvenler = orta.multiselect("Güven", ["yuksek", "orta", "dusuk"], format_func=ortak.GUVEN_ETIKET.get)
+alanlar = sol.multiselect("Alan", sorted(t.alan.unique()), placeholder="Hepsi")
+guvenler = orta.multiselect("Güven", ["yuksek", "orta", "dusuk"], format_func=ortak.GUVEN_ETIKET.get,
+                           placeholder="Hepsi")
 yalniz_olculen = sag.toggle("Yalnızca etkisi ölçülenler")
 s = t[ortak.filtre(t.alan, alanlar) & ortak.filtre(t.guven, guvenler)]
 if yalniz_olculen:

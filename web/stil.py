@@ -45,6 +45,9 @@ def _css(internet):
   --golge-sm: 0 1px 2px rgba(15,23,42,0.06); --golge-md: 0 4px 10px rgba(15,23,42,0.08);
 }}
 html, body, [class*="st-"], .stApp {{ font-family: {yazi}; }}
+/* Simge yazı tipi ezilmesin (aksi halde "dashboard" gibi simge adları metin olarak görünür) */
+[data-testid="stIconMaterial"], [data-testid="stExpanderIcon"], .material-symbols-rounded, .material-icons {{
+  font-family: "Material Symbols Rounded", "Material Symbols Outlined" !important; }}
 .stApp {{ background: var(--renk-zemin); color: var(--renk-metin); }}
 
 /* --- Üst çubuk ve altbilgi: sade */
@@ -106,6 +109,9 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{ border-color: var(--renk-sini
 [data-baseweb="tab"] {{ font-weight: 500; padding: 8px 14px; cursor: pointer; }}
 
 /* --- Kenar çubuğu */
+[data-testid="stSidebarHeader"] img, [data-testid="stLogo"] {{ height: 2.6rem; }}
+[data-testid="stExpander"] summary [data-testid="stIconMaterial"], [data-testid="stExpander"] summary span[class*="material"] {{
+  font-family: "Material Symbols Rounded" !important; }}
 [data-testid="stSidebar"] {{ background: var(--renk-kart); border-right: 1px solid var(--renk-sinir); }}
 [data-testid="stSidebarNavSeparator"] {{ margin: 0.4rem 0; }}
 [data-testid="stSidebarNav"] a, [data-testid="stSidebarNavLink"] {{ border-radius: 8px; font-weight: 500;
