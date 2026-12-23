@@ -86,17 +86,20 @@ st.caption("Kesikli çizgiler medyanlar. Sağ üst: çok satan ve kârlı (koru,
 
 # --- Liste
 st.subheader("Ürün listesi")
-sol, orta, sag = st.columns(3)
+sol, sag = st.columns(2)
 durumlar = sol.multiselect("Durum", ["sorunlu", "dikkat", "iyi"], format_func=ortak.DURUM_ETIKET.get,
                           placeholder="Tüm durumlar")
-kategoriler = orta.multiselect("Kategori", sorted(t.kategori.dropna().unique()), placeholder="Tüm kategoriler")
-etiket = sag.selectbox("Etiket", ["(hepsi)"] + list(ortak.ETIKET_ADI), format_func=lambda e: ortak.ETIKET_ADI.get(e, e))
-st.caption("ABC · Son 90 günlük net satış gelirinin ilk %80’i A, sonraki %15’i B, kalanı C. "
-           "XYZ · Son 12 tam haftada satışlar X düzenli, Y değişken, Z düzensiz. "
-           "Sınıflar mağazanın tamamına göre belirlenir.")
-sol, sag = st.columns(2)
-abc = sol.multiselect("ABC · Gelir payı", sorted(t.ABC.unique()), key="urun_abc", placeholder="Tüm gelir grupları")
-xyz = sag.multiselect("XYZ · Satış düzeni", sorted(t.XYZ.unique()), key="urun_xyz", placeholder="Tüm satış düzenleri")
+kategoriler = sag.multiselect("Kategori", sorted(t.kategori.dropna().unique()), placeholder="Tüm kategoriler")
+with st.expander("Gelişmiş filtreler"):
+    etiket = st.selectbox("Etiket", ["(hepsi)"] + list(ortak.ETIKET_ADI),
+                          format_func=lambda e: ortak.ETIKET_ADI.get(e, e))
+    st.caption("ABC · Son 90 günlük net satış gelirinin ilk %80’i A, sonraki %15’i B, kalanı C. "
+               "XYZ · Son 12 tam haftada satışlar X düzenli, Y değişken, Z düzensiz. "
+               "Sınıflar mağazanın tamamına göre belirlenir.")
+    sol, sag = st.columns(2)
+    abc = sol.multiselect("ABC · Gelir payı", sorted(t.ABC.unique()), key="urun_abc", placeholder="Tüm gelir grupları")
+    xyz = sag.multiselect("XYZ · Satış düzeni", sorted(t.XYZ.unique()), key="urun_xyz",
+                          placeholder="Tüm satış düzenleri")
 s = t[ortak.filtre(t.durum, durumlar) & ortak.filtre(t.kategori, kategoriler)
       & ortak.filtre(t.ABC, abc) & ortak.filtre(t.XYZ, xyz)]
 if etiket != "(hepsi)":
@@ -107,21 +110,24 @@ if s.empty:
 st.caption(f"Listelenen ürün sayısı · {len(s)} / {len(t)}")
 s = s.assign(_sira=s.durum.map({"sorunlu": 0, "dikkat": 1, "iyi": 2})).sort_values(["_sira", "ciro_90"],
                                                                                  ascending=[True, False])
+s = s.assign(durum=s.durum.map(ortak.DURUM_ETIKET), katki_marji=s.katki_marji * 100, iade=s.iade * 100,
+             ciro_degisimi=s.ciro_degisimi * 100)
+GORUNEN = ["durum", "ürün", "kategori", "ciro_90", "ciro_degisimi", "katki_marji", "iade", "etiketler"]
 st.dataframe(
-    s.assign(durum=s.durum.map(ortak.DURUM_ETIKET), katki_marji=s.katki_marji * 100, iade=s.iade * 100,
-             ciro_degisimi=s.ciro_degisimi * 100).drop(columns=["_sira"]),
+    s[GORUNEN + [c for c in s.columns if c not in GORUNEN and c != "_sira"]],
     hide_index=True, width="stretch",
-    column_config={"model_kodu": None, "ürün": st.column_config.TextColumn(width="medium"),
+    column_order=GORUNEN,
+    column_config={"durum": st.column_config.TextColumn(width="small"),
+                   "ürün": st.column_config.TextColumn(width="medium"),
                    "kategori": st.column_config.TextColumn(width="small"),
                    "etiketler": st.column_config.TextColumn(width="medium"),
-                   "adet_90": st.column_config.NumberColumn("adet (90 g)", format="%d"),
                    "ciro_90": st.column_config.NumberColumn("net satış (90 g)", format="%,.0f TL"),
                    "ciro_degisimi": st.column_config.NumberColumn("satış değişimi", format="%+.0f%%",
                                                                   help="son 30 gün / önceki 30 gün"),
                    "katki_marji": st.column_config.NumberColumn("katkı marjı", format="%.0f%%"),
                    "iade": st.column_config.NumberColumn("iade oranı", format="%.1f%%",
-                                                         help="boş: 30'dan az olgun teslim"),
-                   "puan": st.column_config.NumberColumn(format="%.1f"), "tavsiye": "tavsiye sayısı"})
+                                                         help="boş: 30'dan az olgun teslim")})
+
 
 # --- Ürün sağlık kartı
 st.divider()

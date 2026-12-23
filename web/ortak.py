@@ -4,6 +4,7 @@ Kural: sayfalar sayı hesaplamaz; analiz/, tavsiye/, modeller/ ve ciktilar/ içi
 aksiyonla biter (karar_kutusu).
 """
 import json
+import os
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -38,13 +39,19 @@ def veri_setleri():
 
 
 def veri_secici():
-    """Kenar çubuğunda veri seti seçimi; seçim oturum boyunca saklanır."""
+    """Kenar çubuğunda veri kaynağı. Varsayılan olarak yalnızca demo veri gösterilir (seçim yok);
+    gerçek mağaza verisi yalnızca SATICI_GERCEK_VERI=1 ile (proje sahibi, yerelde) seçilebilir."""
     secenekler = veri_setleri()
-    if "veri" not in st.session_state:
+    if os.environ.get("SATICI_GERCEK_VERI") != "1":
+        secenekler = [v for v in secenekler if v != "gercek"] or ["sahte"]
+    if st.session_state.get("veri") not in secenekler:
         # Çıktıları üretilmiş ilk veri setiyle başla; hiçbiri yoksa ilkiyle (uyarı kenar çubuğunda görünür)
         st.session_state.veri = next((v for v in secenekler if uretim_bilgisi(v)), secenekler[0])
-    adlar = {"gercek": "Gerçek mağaza", "sahte": "Sahte (demo)"}
-    st.sidebar.radio("Veri kaynağı", secenekler, key="veri", format_func=adlar.get)
+    adlar = {"gercek": "Gerçek mağaza", "sahte": "Demo mağaza"}
+    if len(secenekler) > 1:
+        st.sidebar.radio("Veri kaynağı", secenekler, key="veri", format_func=adlar.get)
+    else:
+        st.sidebar.caption(f"Veri kaynağı: **{adlar[secenekler[0]]}**")
     if st.session_state.veri == "gercek":
         st.sidebar.caption("Gerçek mağaza verisi. Bu ekranı paylaşmayın.")
     u = uretim_bilgisi(st.session_state.veri)
