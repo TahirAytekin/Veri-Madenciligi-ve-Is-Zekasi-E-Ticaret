@@ -251,6 +251,8 @@ Her sayfa **bir karar veya aksiyonla biter**. Sayılar kod içine yazılmaz, `an
 | F5-12 | Demo yayını (yalnızca sahte veriyle, Streamlit Community Cloud) | — | P2 | F5-02…F5-10 | Tahir | 🟨 (kod hazır; yayın depo sahibinde, [DEMO.md](DEMO.md)) |
 | F5-13 | **Sipariş listesi indirme** (Talep ve Stok): önerilen siparişi olan ürünler, önce tükenecek olan başta, tedarikçiye gönderilecek CSV | tükenme tablosu + indirme düğmesi | P2 | F5-06 | Deha | ✅ |
 | F5-14 | **Arayüz tasarımı**: ui-ux-pro-max tasarım sistemi, tema, Material ikonlar; gerçekte doğrulanmayan modeller arayüzden çıkarıldı | stil.py, tema, sayfa sadeleştirme | P2 | F5-10 | Tahir | ✅ |
+| F5-15 | **Arayüz düzeltmeleri**: simge yazı tipi, metrik renkleri, grafik etiketleri, aksiyon planı ve stok tablosu sadeleştirme; doğrulanmayan kalıp/şikâyet etiketleri kaldırıldı | web/, tavsiye/urun_karti.py | P2 | F5-14 | Tahir | ✅ |
+| F5-16 | **Claude API anahtarı girişi**: Asistan sayfasında anahtar giriş alanı (yalnızca oturum belleğinde); Müşteri Sesi cevap önericisi aynı anahtarı kullanır | web/ortak.py, asistan sayfası | P2 | F5-09 | Tahir | ✅ |
 
 ### F6 — Bütünleştirme ve teslim (Gün 13–14)
 

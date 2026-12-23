@@ -11,7 +11,7 @@ import streamlit as st
 
 from analiz import metrikler as m
 from analiz.durum import sayi, tl, yuzde
-from hazirlama.ortak import PROJE, VERI
+from hazirlama.ortak import PROJE, VERI, env_degeri
 from modeller.ortak.degerlendir import CIKTILAR
 
 __all__ = ["sayi", "tl", "yuzde"]
@@ -279,3 +279,65 @@ def tavsiye_satiri(t):
 def donem_metni(donem):
     bas, bit = (pd.Timestamp(donem[k]).strftime("%d.%m.%Y") for k in ("baslangic", "bitis"))
     return f"{bas} – {bit}"
+
+
+# ====================================================
+# CLAUDE API ANAHTARI (asistan ve cevap önerici)
+# ====================================================
+
+def api_anahtari():
+    """Önce bu oturumda girilen anahtar, yoksa ortam değişkeni / .env. Anahtar hiçbir yere yazılmaz."""
+    return st.session_state.get("api_anahtari") or env_degeri("ANTHROPIC_API_KEY")
+
+
+def api_anahtari_kaynagi():
+    return "oturum" if st.session_state.get("api_anahtari") else ("env" if env_degeri("ANTHROPIC_API_KEY") else None)
+
+
+def api_anahtari_dogrula(anahtar):
+    """Anahtarı ücretsiz bir çağrıyla (model listesi) dener; (tamam, mesaj) döner."""
+    anahtar = anahtar.strip()
+    if not anahtar.startswith("sk-ant-"):
+        return False, "Anahtar 'sk-ant-' ile başlamalıdır."
+    try:
+        import anthropic
+        anthropic.Anthropic(api_key=anahtar, max_retries=0, timeout=15).models.list(limit=1)
+    except Exception as e:                                          # noqa: BLE001 — kullanıcıya göster
+        ad = type(e).__name__
+        if ad == "AuthenticationError":
+            return False, "Anahtar geçersiz veya iptal edilmiş."
+        if ad == "PermissionDeniedError":
+            return False, "Bu anahtarın erişim izni yok."
+        return False, f"Anahtar doğrulanamadı ({ad}); internet bağlantınızı kontrol edin."
+    return True, "Bağlandı."
+
+
+def api_anahtari_formu():
+    """Asistan sayfası için anahtar giriş alanı. Anahtar yalnızca bu tarayıcı oturumunun belleğinde tutulur."""
+    kaynak = api_anahtari_kaynagi()
+    if kaynak:
+        a, b = st.columns([3, 1], vertical_alignment="center")
+        son = api_anahtari()[-4:]
+        a.caption(f":material/key: Claude API anahtarı bağlı (…{son}) · "
+                  + ("bu oturumda girildi" if kaynak == "oturum" else ".env dosyasından okundu"))
+        if kaynak == "oturum" and b.button("Anahtarı kaldır", key="anahtar_kaldir"):
+            del st.session_state["api_anahtari"]
+            st.rerun()
+        return True
+    with st.container(border=True):
+        st.markdown("**:material/key: Claude API anahtarınızı girin**")
+        st.caption("Asistan, kendi Anthropic hesabınızın API anahtarıyla çalışır; her soru hesabınızdan "
+                   "ücretlendirilir (Haiku ≈ 0,08 sent/soru). Anahtar yalnızca bu tarayıcı oturumunun belleğinde "
+                   "tutulur: diske, .env dosyasına veya günlüğe yazılmaz; sekmeyi kapatınca silinir. Anahtarı "
+                   "[Anthropic Console](https://console.anthropic.com/settings/keys) sayfasından oluşturabilirsiniz.")
+        with st.form("anahtar_formu", clear_on_submit=True, border=False):
+            deger = st.text_input("API anahtarı", type="password", placeholder="sk-ant-…",
+                                  autocomplete="off")
+            gonder = st.form_submit_button("Bağlan", type="primary", icon=":material/link:")
+        if gonder:
+            tamam, mesaj = api_anahtari_dogrula(deger)
+            if tamam:
+                st.session_state["api_anahtari"] = deger.strip()
+                st.rerun()
+            st.error(mesaj)
+    return False

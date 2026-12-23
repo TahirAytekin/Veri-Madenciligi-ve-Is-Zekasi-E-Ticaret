@@ -5,7 +5,6 @@ import json
 import plotly.graph_objects as go
 import streamlit as st
 
-from hazirlama.ortak import env_degeri
 from web import demo, ortak
 
 veri = st.session_state.veri
@@ -29,8 +28,8 @@ if demo.internet_demosu():
             "kendi verisiyle Türkçe soruları cevaplar; sayıları 10 araçla (metrik, SQL, senaryo, grafik …) hesaplar "
             "ve kaynağını gösterir. Değerlendirme: 32 soruda %96,9 doğru (Model Doğrulama sayfası).")
     st.stop()
-if not env_degeri("ANTHROPIC_API_KEY"):
-    st.warning("`.env` dosyasında `ANTHROPIC_API_KEY` yok; asistan çalışmaz. Diğer sayfalar anahtarsız çalışır.")
+if not ortak.api_anahtari_formu():
+    st.caption("Anahtar girilmeden asistan çalışmaz; diğer sayfalar anahtarsız çalışır.")
     st.stop()
 
 sol, sag = st.columns([2, 1])
@@ -51,9 +50,13 @@ if sag.button("Yeni sohbet"):
 
 
 @st.cache_resource
-def asistan(veri, model, surum):            # surum: veri yenilenince yeni asistan (araç önbellekleri de temizlenir)
+def asistan(veri, model, surum, anahtar_ozeti, _anahtar):
+    """surum: veri yenilenince yeni asistan (araç önbellekleri de temizlenir); anahtar_ozeti: anahtar değişince yenisi.
+    Anahtarın kendisi önbellek anahtarına girmez (_ ile başlar)."""
+    import anthropic
+
     from asistan.sohbet import Asistan
-    return Asistan(veri, model)
+    return Asistan(veri, model, istemci=anthropic.Anthropic(api_key=_anahtar))
 
 
 def grafikler(cagrilar):
@@ -122,7 +125,8 @@ if soru:
 
         with st.spinner("Veriye bakılıyor…"):
             try:
-                y = asistan(veri, model, ortak._surum(veri)).sor(soru, gecmis=sohbet["mesajlar"], akis=akis)
+                y = asistan(veri, model, ortak._surum(veri), ortak.api_anahtari()[-6:],
+                         ortak.api_anahtari()).sor(soru, gecmis=sohbet["mesajlar"], akis=akis)
             except Exception as e:                                       # noqa: BLE001 — kullanıcıya göster
                 alan.empty()
                 st.error(f"Asistan cevap veremedi: {type(e).__name__}: {e}")
