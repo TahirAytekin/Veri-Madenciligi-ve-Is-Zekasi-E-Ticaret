@@ -6,7 +6,6 @@ başarısız olduğu için arayüzde yer almaz. Cevap önericinin beden önerisi
 import streamlit as st
 
 from analiz import metrikler as m
-from hazirlama.ortak import env_degeri
 from web import demo, ortak
 from web.ortak import sayi, yuzde
 
@@ -59,7 +58,7 @@ st.subheader("Müşteri sorusu cevap önerici")
 st.caption("Beden, kalıp ve stok bilgisi kodla hesaplanır (F3-04: önerilen beden gerçek satıcı cevaplarıyla %45–50 "
            "tam, %94–96 ±1 beden aynı); Claude yalnızca metni mağazanın üslubunda yazar. Yanlış bedenli taslak "
            "otomatik olarak şablona döner. Taslağı göndermeden önce okuyun.")
-anahtar = bool(env_degeri("ANTHROPIC_API_KEY")) and not demo.internet_demosu()
+anahtar = bool(ortak.api_anahtari()) and not demo.internet_demosu()
 sorular = t["sorular"].dropna(subset=["model_kodu"]).sort_values("soru_tarihi", ascending=False)
 
 
@@ -81,14 +80,16 @@ if varsayilan in kodlar:
     kodlar.insert(0, varsayilan)
 kod = ortak.urun_secimi("Ürün", kodlar, adlar, key=f"cevap_urun_sec_{varsayilan}")
 llm = st.toggle("Claude ile yaz (Haiku 5.5, ≈ 0,02 sent)", value=anahtar, disabled=not anahtar,
-                help=None if anahtar else ".env dosyasında ANTHROPIC_API_KEY yok; şablon taslak kullanılır.")
+                help=None if anahtar else "Claude API anahtarı yok (Asistan sayfasından girilir); şablon kullanılır.")
 if veri == "gercek" and llm:
     st.caption("Soru metni, ürün bilgisi ve mağazanın 3 örnek cevabı Anthropic API'ye gönderilir (müşteri kimliği "
                "gönderilmez).")
 if st.button("Taslak oluştur", type="primary", disabled=not soru.strip(), icon=":material/edit_note:"):
     from tavsiye.cevap_oner import cevap_oner
     with st.spinner("Taslak hazırlanıyor…"):
-        r = cevap_oner(soru, kod, veri, llm=llm)
+        import anthropic
+        istemci = anthropic.Anthropic(api_key=ortak.api_anahtari()) if llm else None
+        r = cevap_oner(soru, kod, veri, llm=llm, istemci=istemci)
     b = r["bilgiler"]
     with st.container(border=True):
         st.markdown("**Taslak cevap**")

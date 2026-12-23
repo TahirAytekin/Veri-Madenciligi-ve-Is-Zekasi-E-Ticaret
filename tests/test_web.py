@@ -227,3 +227,32 @@ def test_internet_demosunda_asistan_ve_claude_kapali(monkeypatch):
     assert not at.exception and not at.chat_input and any("kapalı" in x.value for x in at.info)
     at.switch_page("sayfalar/musteri_sesi.py").run()
     assert not at.exception and at.toggle[0].disabled
+
+
+def test_asistan_api_anahtari_girisi(monkeypatch):
+    """Anahtar yoksa giriş alanı çıkar; geçersiz anahtar reddedilir, geçerli olunca sohbet açılır (API'siz)."""
+    from asistan import sohbet
+    from web import ortak
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr("hazirlama.ortak.env_degeri", lambda ad, v=None: v)
+    monkeypatch.setattr(ortak, "env_degeri", lambda ad, v=None: v)
+    monkeypatch.setattr(sohbet.Asistan, "sor", lambda self, soru, gecmis=None, akis=None: {
+        "cevap": "tamam", "araclar": [], "durum": "end_turn", "kullanim": {}, "maliyet_usd": 0.0, "sure_sn": 0.1,
+        "model": self.model, "mesajlar": []})
+    at = AppTest.from_file(str(UYGULAMA), default_timeout=300)
+    at.session_state["veri"] = "sahte"
+    at.run()
+    at.switch_page("sayfalar/asistan.py").run()
+    assert not at.exception and not at.chat_input and at.text_input[0].proto.type == 1          # PASSWORD
+    at.text_input[0].set_value("yanlis").run()
+    at.button[0].click().run()
+    assert any("sk-ant-" in e.value for e in at.error) and not at.chat_input
+    monkeypatch.setattr(ortak, "api_anahtari_dogrula", lambda a: (True, "Bağlandı."))
+    at.text_input[0].set_value("sk-ant-deneme-1234").run()
+    at.button[0].click().run()
+    assert not at.exception and at.chat_input and at.session_state["api_anahtari"] == "sk-ant-deneme-1234"
+
+
+def test_api_anahtari_dogrula_bicim():
+    from web import ortak
+    assert ortak.api_anahtari_dogrula("abc")[0] is False
