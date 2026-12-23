@@ -253,6 +253,7 @@ Her sayfa **bir karar veya aksiyonla biter**. Sayılar kod içine yazılmaz, `an
 | F5-14 | **Arayüz tasarımı**: ui-ux-pro-max tasarım sistemi, tema, Material ikonlar; gerçekte doğrulanmayan modeller arayüzden çıkarıldı | stil.py, tema, sayfa sadeleştirme | P2 | F5-10 | Tahir | ✅ |
 | F5-15 | **Arayüz düzeltmeleri**: simge yazı tipi, metrik renkleri, grafik etiketleri, aksiyon planı ve stok tablosu sadeleştirme; doğrulanmayan kalıp/şikâyet etiketleri kaldırıldı | web/, tavsiye/urun_karti.py | P2 | F5-14 | Tahir | ✅ |
 | F5-16 | **Claude API anahtarı girişi**: Asistan sayfasında anahtar giriş alanı (yalnızca oturum belleğinde); Müşteri Sesi cevap önericisi aynı anahtarı kullanır | web/ortak.py, asistan sayfası | P2 | F5-09 | Tahir | ✅ |
+| F5-17 | **Ürünler tablosu sadeleştirme** (8 sütun, gelişmiş filtreler kutusu); veri kaynağı seçimi kaldırıldı (yalnızca demo; gerçek veri `SATICI_GERCEK_VERI=1` ile) | web/ortak.py, ürünler sayfası | P2 | F5-14 | Tahir | ✅ |
 
 ### F6 — Bütünleştirme ve teslim (Gün 13–14)
 
